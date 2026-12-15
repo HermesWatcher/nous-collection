@@ -3,8 +3,8 @@ const assert = require('node:assert/strict')
 const {execFileSync} = require('node:child_process')
 const path = require('node:path')
 const {chromium} = require('playwright')
-const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave']
-const keys = ['crew','tek','witch','emo','dill']
+const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave','Base Camp']
+const keys = ['crew','tek','witch','emo','dill','calvin']
 const slug = name => name.toLowerCase().replaceAll(' ', '-')
 const theme = name => 'hw-nous-' + slug(name)
 const plugin = name => 'hermeswatcher-nous' + (name === 'Collection' ? '' : '-' + slug(name))
@@ -57,7 +57,7 @@ async function exercise(browser, pack) {
   const meta = await page.evaluate(()=>registered.map(x=>[x.area,x.id,x.data.id,x.owner]))
   assert.equal(new Set(meta.map(([area,id])=>area+':'+id)).size,meta.length)
   const commands = meta.filter(row=>row[0]==='commands')
-  assert.equal(new Set(commands.map(row=>row[2])).size,pack ? 10 : 30)
+  assert.equal(new Set(commands.map(row=>row[2])).size,pack ? 11 : 36)
   assert.deepEqual(meta.filter(row=>row[0]==='themes').map(row=>row[1]),scenes.map(theme))
   const choose = async i => {
     const owner = plugin(pack ? 'Collection' : scenes[i])

@@ -1,6 +1,6 @@
 # Nous Collection in motion
 
-[Download all five](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Collection-v2.0.0.zip) · [Installation and controls](../README.md#install)
+[Download all six](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Collection-v2.0.0.zip) · [Installation and controls](../README.md#install)
 
 ![Illustrated cover with Teknium, emozilla, Dill and Witcheer gathered by a forest bridge](media/cover.jpg)
 
@@ -37,6 +37,14 @@ These loops come from Hermes Desktop. Each clip zooms in on the prompt. Open the
 ![Dill raises a radio and sends a signal](media/shortwave.gif)
 
 [Full desktop screenshot](media/shortwave.jpg) · [Download Shortwave](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Shortwave-v2.0.0.zip)
+
+## Base Camp
+
+**Calvin** · Start typing and Calvin unfolds his map under the headlamp, then points the way. Brush the pine cones off the prompt, then click the meadow to stoke the fire.
+
+![Calvin pulls out a map, studies it by headlamp and points ahead](media/base-camp.gif)
+
+[Full desktop screenshot](media/base-camp.jpg) · [Download Base Camp](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Base-Camp-v2.0.0.zip)
 
 ## After Hours
 

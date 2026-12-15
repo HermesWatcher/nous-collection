@@ -57,12 +57,13 @@ function track(x,y,t){
  return a?.rect
 }
 function signature(a,t){
- lastTouch=t;a.since=t;a.until=t+[0,5600,3550,4020,4140][a.n]
+ lastTouch=t;a.since=t;a.until=t+[0,5600,3550,4020,4140,4800][a.n]
  const {x,y,h,w}=a.rect
  if(a.n===1){burst(1,x,y+h*.64,10)}
  if(a.n===2){add('glint',x-w*.21,y+h*.27,468,{vx:w*.41,vy:0})}
  if(a.n===3){burst(3,x-w*.24,y+h*.86);add('route',x-w*.24,y+h*.84,1950,{tx:W*.84,ty:H-offset-landH*.55})}
  if(a.n===4){add('radio',x+w*.33,y+h*.34,1320);add('signal',x+w*.33,y+h*.34,1620,{tx:W*.51,ty:H-offset-landH*.94})}
+ if(a.n===5){add('glint',x-w*.16,y+h*.12,620,{vx:w*.12,vy:0});burst(5,W*.583,H-offset-landH*.2,12)}
  fanfare=t
 }
 function typing(e){
@@ -70,7 +71,7 @@ function typing(e){
  const t=now();lastTouch=t
  if(t-lookAt<235)return
  lookAt=t
- const a=troupe.find(a=>a.n===1)
+ const a=troupe.find(a=>a.n===1||a.n===5)
  if(a&&!outing&&!portrait&&a.until<t)signature(a,t)
  else if(theme)burst(theme,B.x+B.w*.55+Math.sin(t*.003)*B.w*.28,B.y-9*U,2)
  else if(!relay&&!outing)relayStart()
@@ -154,6 +155,10 @@ function actor(a,t){
   }else if(n===3){
    j=age<560?6:7+(Math.floor(age/310)%2)
    if(j===8&&a.frame===7&&!portrait){burst(3,x-p.w*.3,y-14*U);burst(3,x-p.w*.3,y-14*U)}
+  }else if(n===5){
+   // Out comes the map, open under the headlamp, then a point at the route ahead.
+   j=age<620||age>4300?6:age<3000?7:8
+   if(j===8&&a.frame===7)star(g,x+p.w*.44,y-p.h*.62,10*U,'#ffd9a0')
   }else{
    j=age<970||age>3250?6:age%660<370?7:8
    if(j===7&&a.frame===8&&!portrait)add('radio',x+p.w*.4,y-p.h*.68,900)

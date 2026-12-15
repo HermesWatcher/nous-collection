@@ -51,6 +51,19 @@ function drawPiece(c,p,x,y,s,turn,air,t){
    c.beginPath();c.arc(10,0,6,.85,5.55);c.lineTo(9,0);c.closePath();c.fillStyle='#bde0f6';c.fill()
    line(c,[[2,0],[-4,0]],'#fe952a',2)
   }
+ }else if(n===5){
+  if(k<2){
+   // Pine cone: overlapping scales on a dark core.
+   c.fillStyle='#4a2a14';c.beginPath();c.ellipse(0,-1,10,5.4,0,0,tau);c.fill()
+   for(let j=-7;j<=7;j+=3.5){c.beginPath();c.ellipse(j,-1,2.6,4.3,0,0,tau);c.fillStyle=k?'#9b6233':'#87512a';c.fill();line(c,[[j-1.5,-3],[j+1.5,-3]],'#cf9554',1)}
+   line(c,[[10,-1],[14,-2]],'#3f2410',1.6)
+  }else{
+   // Snow clump with a cold glint.
+   c.beginPath();c.ellipse(-4,0,7,4.4,0,0,tau);c.fillStyle='#c9d7f2';c.fill()
+   c.beginPath();c.ellipse(3,-1.5,6.5,5,0,0,tau);c.fillStyle='#e6eeff';c.fill()
+   c.beginPath();c.ellipse(-1,-4.5,4.6,3.6,0,0,tau);c.fillStyle='#f7faff';c.fill()
+   dot(c,-2,-6,1.3,'#ffffff')
+  }
  }else{
   const glow=c.createRadialGradient(0,0,0,0,0,19)
   glow.addColorStop(0,'#ffda52ee');glow.addColorStop(.33,'#ffad3877');glow.addColorStop(1,'#ff912500');c.fillStyle=glow;c.fillRect(-19,-19,38,38)
@@ -73,7 +86,7 @@ function brush(x,y,t){
   const dir=Math.abs(speed)>.08?Math.sign(speed):p.x<x?-1:1
   p.dx=dir*(44+Math.random()*74+Math.min(155,Math.abs(speed)*110))*p.scale
   p.dy=(64+Math.random()*52+Math.min(84,Math.abs(speed)*64))*p.scale
-  p.spin=dir*(3+Math.random()*6);p.duration=[0,1410,830,990,1700][p.n]+Math.random()*250
+  p.spin=dir*(3+Math.random()*6);p.duration=[0,1410,830,990,1700,1250][p.n]+Math.random()*250
   hit++
  }
  if(hit){wake();if(theme===4&&t-since>180){add('radio',x,B.y,920);since=t}}

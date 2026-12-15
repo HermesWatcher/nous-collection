@@ -8,7 +8,8 @@ const palettes=themes.map(([key,label,name,icon,light,bg,mid,hint])=>{
  ['#061618','#092225','#103c39','#aecfca','#20504a'],
  ['#180d16','#2c1420','#522331','#e2b6b4','#643340'],
  ['#061326','#0c2036','#183859','#a7cde9','#23496e'],
- ['#160f23','#241834','#3f2c52','#d6bfdc','#543c61']][themes.findIndex(v=>v[0]===key)]
+ ['#160f23','#241834','#3f2c52','#d6bfdc','#543c61'],
+ ['#050916','#0c1630','#1d2d50','#cdc6ba','#283a60']][themes.findIndex(v=>v[0]===key)]
  const fg='#f6f8ff',colors={background:bg,foreground:fg,sidebarBackground:side,sidebarBorder:border,card,cardForeground:fg,muted,mutedForeground:dim,popover:card,popoverForeground:fg,primary:light,primaryForeground:bg,secondary:muted,secondaryForeground:fg,accent:muted,accentForeground:fg,border,input:border,ring:light,midground:light,composerRing:light,destructive:'#ff8998',destructiveForeground:bg,userBubble:muted,userBubbleBorder:border}
  return {name:'hw-nous-'+label.toLowerCase().replaceAll(' ','-'),label,description:name+' · '+hint,colors,darkColors:{...colors}}
 })
@@ -140,7 +141,7 @@ export default {
    if(active===i&&!force)return
    clear();active=i
    if(i<0){style.remove();return}
-   if(!style.isConnected){style.textContent=css.replaceAll('__ATLAS__',art.cast);document.head.append(style)}
+   if(!style.isConnected){style.textContent=css.replaceAll('__ATLAS__',art.cast).replaceAll('__CALVIN__',art['cast-calvin']||'');document.head.append(style)}
    listen()
    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-chat-surface']});sync()
   }

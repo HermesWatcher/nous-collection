@@ -1,4 +1,4 @@
-"""Build one complete Hermes Desktop plugin and five standalone plugins."""
+"""Build one complete Hermes Desktop plugin and six standalone plugins."""
 import base64
 import hashlib
 import json
@@ -17,6 +17,7 @@ SCENES = [
     ('witch', 'Gold Rush', 'Rest the pointer on Witcheer’s sunglasses to get a “Peak”.'),
     ('emo', 'Blueprint', 'Tap emozilla for a repair, then sweep the tools away.'),
     ('dill', 'Shortwave', 'Tap Dill to radio the tower. Move through the jungle to stir the fireflies.'),
+    ('calvin', 'Base Camp', 'Start typing and Calvin unfolds his map. Click the meadow to stoke the fire.'),
 ]
 
 
@@ -35,11 +36,13 @@ def replace_once(source, before, after):
 
 
 def bundle(index, plugin_id, title):
-    # All editions share a portrait atlas. Only After Hours needs all four pose sheets.
+    # All editions share a portrait atlas. After Hours needs the crew's four pose sheets.
+    # Calvin is not in the shared atlas, so his editions add his own portrait.
     keys = [s[0] for s in SCENES]
     landscapes = keys if index is None else [keys[index]]
-    actors = keys[1:] if index in (None, 0) else [keys[index]]
-    images = ['cast', *landscapes, *('poses-' + k for k in actors)]
+    actors = keys[1:] if index is None else keys[1:5] if index == 0 else [keys[index]]
+    portraits = ['cast-calvin'] if 'calvin' in actors else []
+    images = ['cast', *portraits, *landscapes, *('poses-' + k for k in actors)]
     art = {}
     for key in images:
         data = (ROOT / 'art' / (key + '.webp')).read_bytes()
