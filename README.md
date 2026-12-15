@@ -66,6 +66,14 @@ If you [report a problem](https://github.com/HermesWatcher/nous-collection/issue
 
 The plugin runs locally. It reacts to input events without reading the words you type. It never sends a prompt or makes a network request. All artwork is embedded. Like other Desktop plugins it runs JavaScript in the app, so install only from sources you trust.
 
-This collection is independent of Nous Research. Character artwork interprets avatar references. Names and characters belong to their respective owners. [Lucide icon notices](LICENSES/Lucide.txt) are included in every download. No general license for redistribution of the artwork or project is granted here.
+This collection is independent of Nous Research. Character artwork interprets avatar references. Names and characters belong to their respective owners.
+
+## License
+
+The [MIT License](LICENSE) covers **HermesWatcher’s original code** in `src/`, `build.py` and `tests/`, including that code in the bundled `plugin.js` files. Keep the copyright and license notice with copies or substantial portions of the code.
+
+**Artwork and media** are outside the MIT license. This includes character art, backgrounds, screenshots, animated previews and branding in `art/` and `docs/media/`, as well as images embedded in `plugin.js`. The code license grants no permission to reuse or redistribute those assets.
+
+**Lucide and Feather icons** retain their [original license notices](LICENSES/Lucide.txt), included in every download.
 
 [Release notes](https://github.com/HermesWatcher/nous-collection/releases/tag/v2.0.0) · [SHA-256 checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/SHA256SUMS.txt) · [Build and test](docs/development.md) · [Changelog](CHANGELOG.md)
