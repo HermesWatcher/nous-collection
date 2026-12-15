@@ -1,0 +1,120 @@
+// Run the JS extracted from the actual ZIPs in an offline, simulated Desktop surface.
+const assert = require('node:assert/strict')
+const {execFileSync} = require('node:child_process')
+const path = require('node:path')
+const {chromium} = require('playwright')
+const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave']
+const keys = ['crew','tek','witch','emo','dill']
+const slug = name => name.toLowerCase().replaceAll(' ', '-')
+const theme = name => 'hw-nous-' + slug(name)
+const plugin = name => 'hermeswatcher-nous' + (name === 'Collection' ? '' : '-' + slug(name))
+const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v2.0.0.zip')
+
+function extract(name) {
+  const bytes = execFileSync(process.env.PYTHON || 'python', ['-m','zipfile','-l',archive(name)])
+  assert.ok(bytes.toString().includes(plugin(name) + '/plugin.js'))
+  const source = execFileSync(process.env.PYTHON || 'python', ['-c',
+    'import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))',
+    archive(name), plugin(name) + '/plugin.js'], {maxBuffer: 16e6, encoding:'utf8'})
+  execFileSync(process.execPath, ['--input-type=module','--check'], {input: source})
+  return source.replace(/^import .*?\n/, 'const {THEMES_AREA,PALETTE_AREA,requestTheme,sdkHost}=window.sdk;\n')
+    .replace('export default {','window.loaded = {')
+}
+
+async function exercise(browser, pack) {
+  const page = await browser.newPage({offline:true,viewport:{width:1440,height:900}})
+  const issues = []
+  page.on('pageerror', e => issues.push(e.message))
+  page.on('request', req => { if (/^https?:/.test(req.url())) issues.push('network request') })
+  await page.setContent('<style>body{margin:0}main{position:relative;height:100vh}'+
+    'section{position:absolute;top:46%;left:20%;width:60%;height:90px}</style>'+
+    '<main data-chat-surface data-chat-landing="true"><section data-slot="composer-root"><textarea></textarea></section></main>')
+  await page.evaluate(() => {
+    window.sdk = {THEMES_AREA:'themes',PALETTE_AREA:'commands',sdkHost:{},
+      requestTheme: s => document.documentElement.dataset.hermesTheme = s}
+    window.registered = []
+    window.disposeAll = []
+    window.invoke = (owner, suffix) => {
+      const item = registered.find(x => x.owner === owner && x.data.id === owner + '.' + suffix)
+      if (!item) throw Error('Missing ' + suffix)
+      item.data.run()
+    }
+  })
+  for (const name of pack ? ['Collection'] : scenes) {
+    await page.addScriptTag({content: '(()=>{\n' + extract(name) + '\n})()'})
+    const id = await page.evaluate(() => {
+      const owner = loaded.id
+      const values = new Map()
+      loaded.register({
+        register: entry => registered.push({...entry, owner}),
+        storage:{get:(k,v)=>values.get(k) ?? v, set:(k,v)=>values.set(k,v)},
+        onDispose: f=>disposeAll.push(f)
+      })
+      return owner
+    })
+    assert.equal(id,plugin(name))
+  }
+  const meta = await page.evaluate(()=>registered.map(x=>[x.area,x.id,x.data.id,x.owner]))
+  assert.equal(new Set(meta.map(([area,id])=>area+':'+id)).size,meta.length)
+  const commands = meta.filter(row=>row[0]==='commands')
+  assert.equal(new Set(commands.map(row=>row[2])).size,pack ? 10 : 30)
+  assert.deepEqual(meta.filter(row=>row[0]==='themes').map(row=>row[1]),scenes.map(theme))
+  const choose = async i => {
+    const owner = plugin(pack ? 'Collection' : scenes[i])
+    const run = suffix => page.evaluate(([o,s])=>invoke(o,s), [owner,suffix])
+    await run('show-' + theme(scenes[i]))
+    await page.waitForFunction(key => {
+      const el = document.querySelector('.hw-nc')
+      return el && el.parentNode.dataset.ncHost === key && el.querySelector('img').naturalWidth > 0 &&
+        el.querySelectorAll('.person').length === (key==='crew'?4:1)
+    }, keys[i], {timeout:4000})
+    assert.equal(await page.locator('.hw-nc').count(),1)
+    return run
+  }
+  for (const [i, name] of scenes.entries()) {
+    const run = await choose(i)
+    await page.waitForTimeout(300)
+    const actor = page.locator('.person[data-n="' + (i || 2) + '"]')
+    const box = await actor.boundingBox()
+    if (i === 1) await page.locator('textarea').fill('draft')
+    else await page.mouse.click(box.x + box.width/2,box.y + box.height*.35)
+    await page.waitForFunction(n => +document.querySelector('.person[data-n="' + n + '"]').dataset.pose >= 6, i || 2,{timeout:3500})
+    if (i === 2 || !i) await page.locator('.peak:visible').filter({hasText:'Peak'}).waitFor({timeout:3000})
+    await page.mouse.click(780,755)
+    await page.locator('.person[data-away]').first().waitFor({timeout:2500})
+    await run('portrait')
+    await page.locator('.hw-nc.portrait').waitFor()
+    await run('portrait')
+    await run('motion')
+    await page.locator('.hw-nc:not(.portrait)').waitFor()
+    assert.equal(await page.locator('.person[data-pose]').count(),0)
+    for (const level of ['ambient','interactive','alive']) await run('nc' + level)
+    await page.evaluate(()=>document.querySelector('main').dataset.chatLanding='false')
+    await page.locator('.hw-nc').waitFor({state:'detached'})
+    await page.evaluate(()=>document.querySelector('main').dataset.chatLanding='true')
+    await page.locator('.hw-nc').waitFor()
+    console.log(pack ? 'Pack' : 'Standalone', name, 'passed')
+  }
+  // Switch in the opposite registration order and check accent selection.
+  for (const i of [3,2,1,0]) await choose(i)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.evaluate(()=>sdk.requestTheme('hw-nous-gold-rush-accent-blue'))
+  await page.locator('[data-nc-host="witch"] .hw-nc').waitFor()
+  const box = await page.locator('.person').boundingBox()
+  await page.mouse.click(box.x+box.width/2,box.y+box.height/2)
+  await page.waitForTimeout(700)
+  assert.equal(await page.locator('.person[data-pose],.peak:visible').count(),0)
+  await page.evaluate(()=>disposeAll.forEach(f=>f()))
+  assert.equal(await page.locator('.hw-nc,[data-nc-host],[data-nc-open]').count(),0)
+  assert.deepEqual(issues,[])
+  await page.close()
+}
+
+;(async()=>{
+  const browser = await chromium.launch({executablePath:process.env.HW_CHROME || undefined})
+  try {
+    await exercise(browser,true)
+    await exercise(browser,false)
+    console.log('All packages passed, including reverse switching, reduced motion and disposal.')
+  } finally {await browser.close()}
+})().catch(e=>{console.error(e); process.exitCode=1})

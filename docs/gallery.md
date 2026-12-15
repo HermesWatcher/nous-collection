@@ -1,0 +1,49 @@
+# Nous Collection in motion
+
+[Download all five](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Collection-v2.0.0.zip) · [Installation and controls](../README.md#install)
+
+![Illustrated cover with Teknium, emozilla, Dill and Witcheer gathered by a forest bridge](media/cover.jpg)
+
+These loops come from Hermes Desktop. Each clip zooms in on the prompt. Open the matching screenshot to see the full landscape.
+
+## Evergreen
+
+**Teknium** · Start typing and Teknium opens his laptop. Brush the leaves off the prompt, then click the waterfall.
+
+![Teknium opens his laptop and starts typing](media/evergreen.gif)
+
+[Full desktop screenshot](media/evergreen.jpg) · [Download Evergreen](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Evergreen-v2.0.0.zip)
+
+## Gold Rush
+
+**Witcheer** · Hover over the sunglasses for half a second. Witcheer says **“Peak”** and flips a coin. Sweep the rest into the canal.
+
+![Witcheer lowers his sunglasses and says Peak](media/gold-rush.gif)
+
+[Full desktop screenshot](media/gold-rush.jpg) · [Download Gold Rush](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Gold-Rush-v2.0.0.zip)
+
+## Blueprint
+
+**emozilla** · Tap emozilla to get the wrench out. Drag the pointer along the tools to light up a circuit, then visit the harbor.
+
+![emozilla crouches to repair the prompt with a wrench](media/blueprint.gif)
+
+[Full desktop screenshot](media/blueprint.jpg) · [Download Blueprint](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Blueprint-v2.0.0.zip)
+
+## Shortwave
+
+**Dill** · Click Dill to call the radio tower. Trace the waveform above the prompt or move through the jungle to stir the fireflies.
+
+![Dill raises a radio and sends a signal](media/shortwave.gif)
+
+[Full desktop screenshot](media/shortwave.jpg) · [Download Shortwave](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Shortwave-v2.0.0.zip)
+
+## After Hours
+
+**The whole crew** · Click either side of the sky to pass a star. Try all four characters, then click the city to send them out together.
+
+![The four characters pass a star above the prompt](media/after-hours.gif)
+
+[Full desktop screenshot](media/after-hours.jpg) · [Download After Hours](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-After-Hours-v2.0.0.zip)
+
+[Back to the collection](../README.md)

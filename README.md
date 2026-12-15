@@ -1,0 +1,71 @@
+# Nous Collection for Hermes Desktop
+
+**[Download all five themes · ZIP, 4.3 MB](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Collection-v2.0.0.zip)** &nbsp; · &nbsp; [Pick one](#pick-a-theme) &nbsp; · &nbsp; [Install](#install) &nbsp; · &nbsp; [Watch the clips](docs/gallery.md)
+
+Teknium codes when you type. Witcheer has one word for you. And if you click the city in **After Hours**, everyone leaves the prompt to go exploring.
+
+[![After Hours in Hermes Desktop. A star passes between four characters as leaves and coins scatter above the prompt.](docs/media/after-hours.gif)](docs/gallery.md#after-hours)
+
+An independent [HermesWatcher](https://hermeswatcher.com) fan project inspired by the Nous Research team. Recorded in Hermes Desktop v1.0.4 on Linux.
+
+## Pick a theme
+
+Choose the **[full collection](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Collection-v2.0.0.zip)** or install any combination of the individual ZIPs below. The full pack already includes every theme. Click a screenshot for the full desktop view.
+
+| Preview | Theme | Try this in a new chat |
+| :--- | :--- | :--- |
+| <a href="docs/media/evergreen.jpg"><img src="docs/media/evergreen.jpg" width="280" alt="Teknium coding beside a lantern-lit bridge in a green mountain valley"></a> | **Evergreen**<br>Teknium<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Evergreen-v2.0.0.zip) | Start typing and Teknium opens his laptop. Brush the leaves off the prompt, then click the waterfall.<br><br>[Watch the clip](docs/gallery.md#evergreen) |
+| <a href="docs/media/gold-rush.jpg"><img src="docs/media/gold-rush.jpg" width="280" alt="Witcheer saying Peak against a red and gold canal skyline"></a> | **Gold Rush**<br>Witcheer<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Gold-Rush-v2.0.0.zip) | Hover over the sunglasses for half a second. Witcheer says **“Peak”** and flips a coin. Sweep the rest into the canal.<br><br>[Watch the clip](docs/gallery.md#gold-rush) |
+| <a href="docs/media/blueprint.jpg"><img src="docs/media/blueprint.jpg" width="280" alt="emozilla repairing the prompt above a blue industrial harbor"></a> | **Blueprint**<br>emozilla<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Blueprint-v2.0.0.zip) | Tap emozilla to get the wrench out. Drag the pointer along the tools to light up a circuit, then visit the harbor.<br><br>[Watch the clip](docs/gallery.md#blueprint) |
+| <a href="docs/media/shortwave.jpg"><img src="docs/media/shortwave.jpg" width="280" alt="Dill with a radio above the purple jungle at sunset"></a> | **Shortwave**<br>Dill<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Shortwave-v2.0.0.zip) | Click Dill to call the radio tower. Trace the waveform above the prompt or move through the jungle to stir the fireflies.<br><br>[Watch the clip](docs/gallery.md#shortwave) |
+| <a href="docs/media/after-hours.jpg"><img src="docs/media/after-hours.jpg" width="280" alt="All four characters over the prompt with an observatory and city below"></a> | **After Hours**<br>The whole crew<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-After-Hours-v2.0.0.zip) | Click either side of the sky to pass a star. Try all four characters, then click the city to send them out together.<br><br>[Watch the clip](docs/gallery.md#after-hours) |
+
+## Install
+
+1. Download a ZIP above and extract it. Quit Hermes Desktop completely.
+2. Open the **desktop-plugins** directory in your Hermes home. Create the directory if needed. Use the app's own home if you set a custom one.
+
+   | System | Usual directory |
+   | --- | --- |
+   | Windows | `%LOCALAPPDATA%\hermes\desktop-plugins` |
+   | macOS or Linux | `~/.hermes/desktop-plugins` |
+
+3. Copy the folder that contains `plugin.js` into that directory. For the full pack, the path should end in `desktop-plugins/hermeswatcher-nous/plugin.js`. For Evergreen alone, it ends in `desktop-plugins/hermeswatcher-nous-evergreen/plugin.js`.
+4. Reopen Hermes Desktop and start a new chat. Press **Ctrl+K** or **Cmd+K**, search for **After Hours** or another installed theme by name, and select it.
+
+**Updating or switching editions?** Move the previous plugin folder outside `desktop-plugins` before copying the replacement. When switching to the full pack, move all standalone Nous folders out first. Each theme should appear once. Use the release ZIPs above for installation. GitHub’s “Source code” archives are for building the project.
+
+## Make it yours
+
+Open the command palette and search for **Nous** in the full pack, or the theme name in a standalone install. Standalone themes have their own settings.
+
+| Command | What changes |
+| --- | --- |
+| **Alive** | Full-body animation, idle moments and trips into the landscape. Click the sky in a solo theme for a walk along the prompt. |
+| **Interactive** | Keep reactions to typing, clicks and pointer movement. Characters stay by the prompt. |
+| **Ambient** | Gentle movement in the scenery and characters. Pointer and typing effects are off. |
+| **Toggle silhouette** | Switch between full-body characters and stationary portraits. |
+| **Toggle motion** | Pause or resume. Selecting a mode also resumes motion. |
+
+Sweep across the top of the prompt in either direction. Leaves, coins and tools scatter and gradually settle back in place. The scene clears when a conversation starts. On supported builds, a glow around the prompt indicates activity, then fades when work stops.
+
+<details>
+<summary><strong>Troubleshooting and removal</strong></summary>
+
+- **No theme in the palette** — Check the folder depth. The folder immediately under `desktop-plugins` must contain `plugin.js`. Restart the app after moving files. Use the app-level Hermes home, even if you switch agent profiles.
+- **The artwork disappeared** — Start a new, empty chat. The artwork steps aside for messages and other plugins that own the empty view.
+- **Characters stay still** — Select Alive, switch off silhouettes and check the operating system's reduced-motion preference. Reduced motion takes priority.
+- **Characters only walk on the prompt** — Increase the window size and leave room below the prompt. A narrow window or a bottom-docked prompt can limit travel.
+- **Remove the themes** — Choose a different Desktop theme, quit the app, move the installed folder or folders outside `desktop-plugins`, and reopen Desktop.
+
+If you [report a problem](https://github.com/HermesWatcher/nous-collection/issues/new), include your Desktop version, operating system, theme, motion mode and steps to reproduce it. Crop out chats, account details and private paths.
+
+</details>
+
+## Privacy and credits
+
+The plugin runs locally. It reacts to input events without reading the words you type. It never sends a prompt or makes a network request. All artwork is embedded. Like other Desktop plugins it runs JavaScript in the app, so install only from sources you trust.
+
+This collection is independent of Nous Research. Character artwork interprets avatar references. Names and characters belong to their respective owners. [Lucide icon notices](LICENSES/Lucide.txt) are included in every download. No general license for redistribution of the artwork or project is granted here.
+
+[Release notes](https://github.com/HermesWatcher/nous-collection/releases/tag/v2.0.0) · [SHA-256 checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/SHA256SUMS.txt) · [Build and test](docs/development.md) · [Changelog](CHANGELOG.md)
