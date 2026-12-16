@@ -132,7 +132,19 @@ function landscape(t){
    g.globalAlpha=1
   }
  }
- if(theme===4||!theme){
+ if(theme===5){
+  // Base Camp: firelight that flares with a fanfare, sparks rising, and the tent's lantern.
+  const fireX=X(.583),fireY=Y(.2)
+  glow(fireX,fireY,(62+20*Math.sin(s*7.3)+8*Math.sin(s*13.1)+150*heat)*U,'#ff9a3c',.5)
+  glow(fireX,fireY-8*U,(20+6*Math.sin(s*11))*U,'#ffd27a',.8)
+  for(let i=0;i<22;i++){
+   const u=phase(i*.383+s*(.33+.05*(i%3))),x=fireX+Math.sin(i*2.3+s*1.7+u*5)*(10+u*26)*U,y=fireY-u*L*(.32+.3*heat+.1*(i%2))
+   g.globalAlpha=Math.sin(u*pi)*.9;dot(g,x,y,(1.3+(i%3)*.5)*U,i%4?'#ffb04a':'#fff1b0')
+  }
+  g.globalAlpha=1
+  glow(X(.166),Y(.31),(70+4*Math.sin(s*2.1))*U,'#ffb25a',.32)
+ }
+ if(theme===4||theme===5||!theme){
   let q=phase(s*.093+.73)*6
   if(q<1)streak(X(.7-.57*q),H*(.04+.22*q),W*.14,-H*.054,2.6*U,'#ffead6')
  }

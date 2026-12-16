@@ -30,3 +30,6 @@ html[data-nc-status="working"] [data-nc-host]:not([data-nc-open]) [data-slot="co
 html[data-nc-status="settled"] [data-nc-host]:not([data-nc-open]) [data-slot="composer-root"]:not([data-popped-out]){box-shadow:0 0 0 1px var(--nc-light),0 0 22px color-mix(in srgb,var(--nc-light) 23%,transparent)}
 }
 .hw-nc.portrait .person{mask-image:url(__ATLAS__)}
+/* Calvin has his own portrait rather than a slot in the shared cast atlas. */
+.hw-nc .person[data-n="5"] .figure{background-image:url(__CALVIN__);background-size:100% 103%;background-position:50% 95%}
+.hw-nc.portrait .person[data-n="5"]{mask-image:url(__CALVIN__);mask-size:100% 103%;mask-position:50% 95%}

@@ -1,4 +1,4 @@
-"""Build one complete Hermes Desktop plugin and five standalone plugins."""
+"""Build one complete Hermes Desktop plugin and six standalone plugins."""
 import base64
 import hashlib
 import json
@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
-VERSION = '2.0.0'
+VERSION = '2.1.0'
 PREFIX = 'hermeswatcher-nous'
 # Indexes match the runtime's palette and pose tables.
 SCENES = [
@@ -17,6 +17,7 @@ SCENES = [
     ('witch', 'Gold Rush', 'Rest the pointer on Witcheer’s sunglasses to get a “Peak”.'),
     ('emo', 'Blueprint', 'Tap emozilla for a repair, then sweep the tools away.'),
     ('dill', 'Shortwave', 'Tap Dill to radio the tower. Move through the jungle to stir the fireflies.'),
+    ('calvin', 'Base Camp', 'Start typing and Calvin unfolds his map. Click the meadow to stoke the fire.'),
 ]
 
 
@@ -35,11 +36,13 @@ def replace_once(source, before, after):
 
 
 def bundle(index, plugin_id, title):
-    # All editions share a portrait atlas. Only After Hours needs all four pose sheets.
+    # All editions share a portrait atlas. After Hours needs the crew's four pose sheets.
+    # Calvin is not in the shared atlas, so his editions add his own portrait.
     keys = [s[0] for s in SCENES]
     landscapes = keys if index is None else [keys[index]]
-    actors = keys[1:] if index in (None, 0) else [keys[index]]
-    images = ['cast', *landscapes, *('poses-' + k for k in actors)]
+    actors = keys[1:] if index is None else keys[1:5] if index == 0 else [keys[index]]
+    portraits = ['cast-calvin'] if 'calvin' in actors else []
+    images = ['cast', *portraits, *landscapes, *('poses-' + k for k in actors)]
     art = {}
     for key in images:
         data = (ROOT / 'art' / (key + '.webp')).read_bytes()
@@ -104,8 +107,19 @@ Search the command palette for **{label} · Alive**, **{label} · Interactive** 
 Your operating system's reduced-motion setting takes priority. Artwork clears when the conversation starts.
 
 To uninstall, choose another theme, quit Desktop, move this folder outside desktop-plugins and reopen.
-Keep Lucide-LICENSE.txt with the plugin. The artwork interprets avatar references. This project is
+
+## License and credits
+
+The MIT license below covers HermesWatcher’s original code only. Artwork and media,
+including images embedded in plugin.js, are excluded. Lucide and Feather icons retain
+their own notices in Lucide-LICENSE.txt. Keep both files with the plugin.
+
+Base Camp was contributed by [Calvin (@calvinnwq)](https://github.com/calvinnwq) in [#1](https://github.com/HermesWatcher/nous-collection/pull/1).
+
+The artwork interprets avatar references. This project is
 independent of Nous Research. See https://github.com/HermesWatcher/nous-collection for the guide and credits.
+
+{(ROOT / "LICENSE").read_text(encoding="utf-8").rstrip()}
 """.encode('utf-8')
 
 

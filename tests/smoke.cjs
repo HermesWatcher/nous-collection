@@ -3,12 +3,12 @@ const assert = require('node:assert/strict')
 const {execFileSync} = require('node:child_process')
 const path = require('node:path')
 const {chromium} = require('playwright')
-const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave']
-const keys = ['crew','tek','witch','emo','dill']
+const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave','Base Camp']
+const keys = ['crew','tek','witch','emo','dill','calvin']
 const slug = name => name.toLowerCase().replaceAll(' ', '-')
 const theme = name => 'hw-nous-' + slug(name)
 const plugin = name => 'hermeswatcher-nous' + (name === 'Collection' ? '' : '-' + slug(name))
-const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v2.0.0.zip')
+const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v2.1.0.zip')
 
 function extract(name) {
   const bytes = execFileSync(process.env.PYTHON || 'python', ['-m','zipfile','-l',archive(name)])
@@ -57,7 +57,7 @@ async function exercise(browser, pack) {
   const meta = await page.evaluate(()=>registered.map(x=>[x.area,x.id,x.data.id,x.owner]))
   assert.equal(new Set(meta.map(([area,id])=>area+':'+id)).size,meta.length)
   const commands = meta.filter(row=>row[0]==='commands')
-  assert.equal(new Set(commands.map(row=>row[2])).size,pack ? 10 : 30)
+  assert.equal(new Set(commands.map(row=>row[2])).size,pack ? 11 : 36)
   assert.deepEqual(meta.filter(row=>row[0]==='themes').map(row=>row[1]),scenes.map(theme))
   const choose = async i => {
     const owner = plugin(pack ? 'Collection' : scenes[i])
@@ -95,8 +95,26 @@ async function exercise(browser, pack) {
     await page.locator('.hw-nc').waitFor()
     console.log(pack ? 'Pack' : 'Standalone', name, 'passed')
   }
+  const runBase = await choose(5)
+  const calvin = page.locator('.person[data-n="5"]')
+  assert.equal(await calvin.evaluate(el => el.style.getPropertyValue('--pos')), '50%')
+  await page.locator('textarea').fill('offline animation test')
+  for (const pose of [6,7,8]) {
+    await page.locator('.person[data-pose="' + pose + '"]').waitFor({timeout:3000})
+  }
+  await runBase('portrait')
+  await page.locator('.hw-nc.portrait').waitFor()
+  assert.ok(await calvin.evaluate(el => getComputedStyle(el).maskImage.includes('data:image/webp')))
+  await runBase('portrait')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.locator('.hw-nc:not(.portrait)').waitFor()
+  await page.locator('textarea').fill('reduced motion test')
+  await page.waitForTimeout(450)
+  assert.equal(await page.locator('.person[data-pose]').count(),0)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  console.log('Base Camp map sequence, silhouette and reduced motion passed')
   // Switch in the opposite registration order and check accent selection.
-  for (const i of [3,2,1,0]) await choose(i)
+  for (const i of [4,3,2,1,0]) await choose(i)
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.evaluate(()=>sdk.requestTheme('hw-nous-gold-rush-accent-blue'))
   await page.locator('[data-nc-host="witch"] .hw-nc').waitFor()

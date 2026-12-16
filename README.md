@@ -1,24 +1,25 @@
 # Nous Collection for Hermes Desktop
 
-**[Download all five themes · ZIP, 4.3 MB](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Collection-v2.0.0.zip)** &nbsp; · &nbsp; [Pick one](#pick-a-theme) &nbsp; · &nbsp; [Install](#install) &nbsp; · &nbsp; [Watch the clips](docs/gallery.md)
+**[Download all six themes · ZIP, 4.9 MB](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Collection-v2.1.0.zip)** &nbsp; · &nbsp; [Pick one](#pick-a-theme) &nbsp; · &nbsp; [Install](#install) &nbsp; · &nbsp; [Watch the clips](docs/gallery.md)
 
-Teknium codes when you type. Witcheer has one word for you. And if you click the city in **After Hours**, everyone leaves the prompt to go exploring.
+Calvin unfolds a map under his headlamp. Teknium codes when you type. Witcheer has one word for you. And if you click the city in **After Hours**, everyone leaves the prompt to go exploring.
 
 [![After Hours in Hermes Desktop. A star passes between four characters as leaves and coins scatter above the prompt.](docs/media/after-hours.gif)](docs/gallery.md#after-hours)
 
-An independent [HermesWatcher](https://hermeswatcher.com) fan project inspired by the Nous Research team. Recorded in Hermes Desktop v1.0.4 on Linux.
+An independent [HermesWatcher](https://hermeswatcher.com) fan project inspired by the Nous Research team.
 
 ## Pick a theme
 
-Choose the **[full collection](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Collection-v2.0.0.zip)** or install any combination of the individual ZIPs below. The full pack already includes every theme. Click a screenshot for the full desktop view.
+Choose the **[full collection](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Collection-v2.1.0.zip)** or install any combination of the individual ZIPs below. The full pack already includes every theme. Click a screenshot for the full desktop view.
 
 | Preview | Theme | Try this in a new chat |
 | :--- | :--- | :--- |
-| <a href="docs/media/evergreen.jpg"><img src="docs/media/evergreen.jpg" width="280" alt="Teknium coding beside a lantern-lit bridge in a green mountain valley"></a> | **Evergreen**<br>Teknium<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Evergreen-v2.0.0.zip) | Start typing and Teknium opens his laptop. Brush the leaves off the prompt, then click the waterfall.<br><br>[Watch the clip](docs/gallery.md#evergreen) |
-| <a href="docs/media/gold-rush.jpg"><img src="docs/media/gold-rush.jpg" width="280" alt="Witcheer saying Peak against a red and gold canal skyline"></a> | **Gold Rush**<br>Witcheer<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Gold-Rush-v2.0.0.zip) | Hover over the sunglasses for half a second. Witcheer says **“Peak”** and flips a coin. Sweep the rest into the canal.<br><br>[Watch the clip](docs/gallery.md#gold-rush) |
-| <a href="docs/media/blueprint.jpg"><img src="docs/media/blueprint.jpg" width="280" alt="emozilla repairing the prompt above a blue industrial harbor"></a> | **Blueprint**<br>emozilla<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Blueprint-v2.0.0.zip) | Tap emozilla to get the wrench out. Drag the pointer along the tools to light up a circuit, then visit the harbor.<br><br>[Watch the clip](docs/gallery.md#blueprint) |
-| <a href="docs/media/shortwave.jpg"><img src="docs/media/shortwave.jpg" width="280" alt="Dill with a radio above the purple jungle at sunset"></a> | **Shortwave**<br>Dill<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Shortwave-v2.0.0.zip) | Click Dill to call the radio tower. Trace the waveform above the prompt or move through the jungle to stir the fireflies.<br><br>[Watch the clip](docs/gallery.md#shortwave) |
-| <a href="docs/media/after-hours.jpg"><img src="docs/media/after-hours.jpg" width="280" alt="All four characters over the prompt with an observatory and city below"></a> | **After Hours**<br>The whole crew<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-After-Hours-v2.0.0.zip) | Click either side of the sky to pass a star. Try all four characters, then click the city to send them out together.<br><br>[Watch the clip](docs/gallery.md#after-hours) |
+| <a href="docs/media/evergreen.jpg"><img src="docs/media/evergreen.jpg" width="280" alt="Teknium coding beside a lantern-lit bridge in a green mountain valley"></a> | **Evergreen**<br>Teknium<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Evergreen-v2.1.0.zip) | Start typing and Teknium opens his laptop. Brush the leaves off the prompt, then click the waterfall.<br><br>[Watch the clip](docs/gallery.md#evergreen) |
+| <a href="docs/media/gold-rush.jpg"><img src="docs/media/gold-rush.jpg" width="280" alt="Witcheer saying Peak against a red and gold canal skyline"></a> | **Gold Rush**<br>Witcheer<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Gold-Rush-v2.1.0.zip) | Hover over the sunglasses for half a second. Witcheer says **“Peak”** and flips a coin. Sweep the rest into the canal.<br><br>[Watch the clip](docs/gallery.md#gold-rush) |
+| <a href="docs/media/blueprint.jpg"><img src="docs/media/blueprint.jpg" width="280" alt="emozilla repairing the prompt above a blue industrial harbor"></a> | **Blueprint**<br>emozilla<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Blueprint-v2.1.0.zip) | Tap emozilla to get the wrench out. Drag the pointer along the tools to light up a circuit, then visit the harbor.<br><br>[Watch the clip](docs/gallery.md#blueprint) |
+| <a href="docs/media/shortwave.jpg"><img src="docs/media/shortwave.jpg" width="280" alt="Dill with a radio above the purple jungle at sunset"></a> | **Shortwave**<br>Dill<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Shortwave-v2.1.0.zip) | Click Dill to call the radio tower. Trace the waveform above the prompt or move through the jungle to stir the fireflies.<br><br>[Watch the clip](docs/gallery.md#shortwave) |
+| <a href="docs/media/base-camp.jpg"><img src="docs/media/base-camp.jpg" width="280" alt="Calvin reading a trail map above an alpine lake, a tent and a campfire at night"></a> | **Base Camp**<br>Calvin<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Base-Camp-v2.1.0.zip) | Start typing and Calvin unfolds his map under the headlamp. Brush the pine cones off the prompt, then click the meadow to stoke the fire.<br><br>[Watch the clip](docs/gallery.md#base-camp) |
+| <a href="docs/media/after-hours.jpg"><img src="docs/media/after-hours.jpg" width="280" alt="All four characters over the prompt with an observatory and city below"></a> | **After Hours**<br>Original crew<br><br>[Download ZIP](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-After-Hours-v2.1.0.zip) | Click either side of the sky to pass a star. Try all four characters, then click the city to send them out together.<br><br>[Watch the clip](docs/gallery.md#after-hours) |
 
 ## Install
 
@@ -66,6 +67,8 @@ If you [report a problem](https://github.com/HermesWatcher/nous-collection/issue
 
 The plugin runs locally. It reacts to input events without reading the words you type. It never sends a prompt or makes a network request. All artwork is embedded. Like other Desktop plugins it runs JavaScript in the app, so install only from sources you trust.
 
+Base Camp was contributed by [Calvin (@calvinnwq)](https://github.com/calvinnwq) in [#1](https://github.com/HermesWatcher/nous-collection/pull/1).
+
 This collection is independent of Nous Research. Character artwork interprets avatar references. Names and characters belong to their respective owners.
 
 ## License
@@ -76,4 +79,4 @@ The [MIT License](LICENSE) covers **HermesWatcher’s original code** in `src/`,
 
 **Lucide and Feather icons** retain their [original license notices](LICENSES/Lucide.txt), included in every download.
 
-[Release notes](https://github.com/HermesWatcher/nous-collection/releases/tag/v2.0.0) · [SHA-256 checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/SHA256SUMS.txt) · [Build and test](docs/development.md) · [Changelog](CHANGELOG.md)
+[Release notes](https://github.com/HermesWatcher/nous-collection/releases/tag/v2.1.0) · [SHA-256 checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/SHA256SUMS.txt) · [Build and test](docs/development.md) · [Changelog](CHANGELOG.md)

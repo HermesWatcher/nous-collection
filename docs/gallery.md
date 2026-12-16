@@ -1,10 +1,10 @@
 # Nous Collection in motion
 
-[Download all five](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Collection-v2.0.0.zip) · [Installation and controls](../README.md#install)
+[Download all six](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Collection-v2.1.0.zip) · [Installation and controls](../README.md#install)
 
 ![Illustrated cover with Teknium, emozilla, Dill and Witcheer gathered by a forest bridge](media/cover.jpg)
 
-These loops come from Hermes Desktop. Each clip zooms in on the prompt. Open the matching screenshot to see the full landscape.
+Watch the characters react above the prompt. Open the matching screenshot to see the full landscape.
 
 ## Evergreen
 
@@ -12,7 +12,7 @@ These loops come from Hermes Desktop. Each clip zooms in on the prompt. Open the
 
 ![Teknium opens his laptop and starts typing](media/evergreen.gif)
 
-[Full desktop screenshot](media/evergreen.jpg) · [Download Evergreen](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Evergreen-v2.0.0.zip)
+[Full desktop screenshot](media/evergreen.jpg) · [Download Evergreen](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Evergreen-v2.1.0.zip)
 
 ## Gold Rush
 
@@ -20,7 +20,7 @@ These loops come from Hermes Desktop. Each clip zooms in on the prompt. Open the
 
 ![Witcheer lowers his sunglasses and says Peak](media/gold-rush.gif)
 
-[Full desktop screenshot](media/gold-rush.jpg) · [Download Gold Rush](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Gold-Rush-v2.0.0.zip)
+[Full desktop screenshot](media/gold-rush.jpg) · [Download Gold Rush](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Gold-Rush-v2.1.0.zip)
 
 ## Blueprint
 
@@ -28,7 +28,7 @@ These loops come from Hermes Desktop. Each clip zooms in on the prompt. Open the
 
 ![emozilla crouches to repair the prompt with a wrench](media/blueprint.gif)
 
-[Full desktop screenshot](media/blueprint.jpg) · [Download Blueprint](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Blueprint-v2.0.0.zip)
+[Full desktop screenshot](media/blueprint.jpg) · [Download Blueprint](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Blueprint-v2.1.0.zip)
 
 ## Shortwave
 
@@ -36,14 +36,24 @@ These loops come from Hermes Desktop. Each clip zooms in on the prompt. Open the
 
 ![Dill raises a radio and sends a signal](media/shortwave.gif)
 
-[Full desktop screenshot](media/shortwave.jpg) · [Download Shortwave](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-Shortwave-v2.0.0.zip)
+[Full desktop screenshot](media/shortwave.jpg) · [Download Shortwave](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Shortwave-v2.1.0.zip)
+
+## Base Camp
+
+Base Camp was contributed by [Calvin (@calvinnwq)](https://github.com/calvinnwq) in [#1](https://github.com/HermesWatcher/nous-collection/pull/1).
+
+**Calvin** · Start typing and Calvin unfolds his map under the headlamp, then points the way. Brush the pine cones off the prompt, then click the meadow to stoke the fire.
+
+![Calvin pulls out a map, studies it by headlamp and points ahead](media/base-camp.gif)
+
+[Full desktop screenshot](media/base-camp.jpg) · [Download Base Camp](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-Base-Camp-v2.1.0.zip)
 
 ## After Hours
 
-**The whole crew** · Click either side of the sky to pass a star. Try all four characters, then click the city to send them out together.
+**Original crew** · Click either side of the sky to pass a star. Try all four characters, then click the city to send them out together.
 
 ![The four characters pass a star above the prompt](media/after-hours.gif)
 
-[Full desktop screenshot](media/after-hours.jpg) · [Download After Hours](https://github.com/HermesWatcher/nous-collection/releases/download/v2.0.0/Nous-After-Hours-v2.0.0.zip)
+[Full desktop screenshot](media/after-hours.jpg) · [Download After Hours](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/Nous-After-Hours-v2.1.0.zip)
 
 [Back to the collection](../README.md)
