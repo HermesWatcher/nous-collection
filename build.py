@@ -1,4 +1,4 @@
-"""Build one complete Hermes Desktop plugin and eight standalone plugins."""
+"""Build one complete Hermes Desktop plugin and nine standalone plugins."""
 import base64
 import hashlib
 import json
@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
-VERSION = '2.2.0'
+VERSION = '2.3.0'
 PREFIX = 'hermeswatcher-nous'
 # Indexes match the runtime's palette and pose tables.
 SCENES = [
@@ -20,6 +20,7 @@ SCENES = [
     ('calvin', 'Base Camp', 'Start typing and Calvin unfolds his map. Click the meadow to stoke the fire.'),
     ('bear', 'Neon Relay', 'Hover for coffee. Type to see Bear sketch on a tablet. Click the boulevard to send up a stack of windows.'),
     ('mark', 'Overclock', 'Type to see Mark S. work on a graphics card. Sweep the chips away and click the lab to spin the fans.'),
+    ('florian', 'Night Tram', 'Tap Florian for a notification. Type to light up the signal bars. Sweep the app icons and click the street to call the tram.'),
 ]
 
 
@@ -44,7 +45,7 @@ def bundle(index, plugin_id, title):
     landscapes = keys if index is None else [keys[index]]
     actors = keys[1:] if index is None else keys[1:5] if index == 0 else [keys[index]]
     portraits = ['cast-' + k for k in actors if k in keys[5:]]
-    images = ['cast', *portraits, *landscapes, *('poses-' + k for k in actors)]
+    images = [*(['tram'] if 'florian' in landscapes else []), 'cast', *portraits, *landscapes, *('poses-' + k for k in actors)]
     art = {}
     for key in images:
         data = (ROOT / 'art' / (key + '.webp')).read_bytes()
@@ -137,7 +138,7 @@ def build(index):
     }
     with ZipFile(path, 'w') as archive:
         for name, content in files.items():
-            entry = ZipInfo(f'{plugin_id}/{name}', (2026, 12, 16, 0, 0, 0))
+            entry = ZipInfo(f'{plugin_id}/{name}', (2026, 12, 17, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, content, compress_type=ZIP_DEFLATED, compresslevel=9)

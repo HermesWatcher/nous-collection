@@ -24,6 +24,7 @@ function burst(n,x,y,amount=1){
  if(n===3)add('chip',x,y,730,{vx:Math.random()>.5?1:-1,vy:30+Math.random()*58})
  if(n===4)add('radio',x,y,940)
  if(n===5)for(let j=0;j<amount;j++)add('spark',x,y,900+Math.random()*700,{vx:(Math.random()-.5)*70,vy:60+Math.random()*90})
+ if(n===8)add("ripple",x,y,660)
  if(n===6||n===7)for(let j=0;j<amount;j++)add(n===6?'steam':'pixel',x,y,660+Math.random()*480,{vx:(Math.random()-.5)*92,vy:46+Math.random()*78})
 }
 function relayStart(reverse=false){
@@ -38,6 +39,7 @@ function action(x,y){
  if(theme===3)add('route',p.x+p.w*.35,p.y+p.h*.055,1600,{tx:x,ty:y})
  if(theme===4){add('radio',x,y,1200);add('signal',p.x+p.w*.4,p.y+p.h*.25,1450,{tx:x,ty:y})}
  if(theme===5){burst(5,W*.583,H-offset-landH*.2,16);burst(5,x,y,6)}
+ if(theme===8)dispatch(now(),x,y,y>B.y+B.h+10)
  if(theme===6||theme===7)consoleEffect(x,y,false)
 }
 function move(e){
@@ -53,6 +55,7 @@ function move(e){
   if(n===4)add('radio',cx+w*.412,cy+h*.29,960)
   if(n===5)add('glint',cx-w*.16,cy+h*.12,620,{vx:w*.12,vy:0})
   if(n===6)burst(n,cx-w*.24,cy+h*.55,4)
+  if(n===8)add("glint",cx-w*.27,cy+h*.45,740,{vx:w*.52,vy:-h*.25})
   if(n===7)add('glint',cx-w*.32,cy+h*.57,700,{vx:w*.67,vy:-h*.08})
  }
  hover=target?.n||0
@@ -86,7 +89,16 @@ function paint(t){
  fx=fx.filter(o=>t-o.start<o.duration)
  for(let o of fx){
   let {x,y,vx,vy,tx,ty,type}=o,s=Math.max(0,(t-o.start)/o.duration),q=1-s,a=Math.sin(s*Math.PI),col=themes[theme][4];c.save();c.globalAlpha=Math.min(1,q*4)
-  if(type==='ripple'){c.globalAlpha=q*.88;ring(c,x,y,90*s*U,col,.22);if(s>.22)ring(c,x,y,90*(s-.22)*U,col,.22)}else if(type==='glint'){
+  if(type==='message'){
+   const z=Math.max(.60,U)*Math.min(1,s*9)
+   c.translate(x-12*z,y-(24+48*s)*z);c.scale(z,z)
+   c.shadowColor='#35fff77a';c.shadowBlur=14
+   tile(c,-23,-17,46,30,13,'#c6fff2')
+   c.beginPath();c.moveTo(5,11);c.lineTo(15,20);c.lineTo(14,10);c.fill()
+   c.shadowBlur=0
+   for(let i=0;i<3;i++)dot(c,-10+10*i,-2-2.5*Math.sin(t*.009-i),3,'#0c5962')
+   dot(c,20,-14,7,'#ff635a');dot(c,20,-14,2.3,'white')
+  }else if(type==='ripple'){c.globalAlpha=q*.88;ring(c,x,y,90*s*U,col,.22);if(s>.22)ring(c,x,y,90*(s-.22)*U,col,.22)}else if(type==='glint'){
    const px=x+vx*s,py=y+vy*s;star(c,px,py,a*19*U,'#fff');line(c,[[px-a*34*U,py],[px+a*34*U,py]],'#fff9',1.1)
   }else if(type==='lens'){
    ring(c,x,y,vx*(.32+s*1.7),'#8efbff');dot(c,x,y,5*U*a,'#fff')

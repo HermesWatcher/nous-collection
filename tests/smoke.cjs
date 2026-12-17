@@ -2,13 +2,13 @@
 const assert = require('node:assert/strict')
 const {execFileSync} = require('node:child_process')
 const path = require('node:path')
-const {chromium} = require('playwright')
-const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave','Base Camp','Neon Relay','Overclock']
-const keys = ['crew','tek','witch','emo','dill','calvin','bear','mark']
+const {chromium} = require(process.env.HW_PLAYWRIGHT || 'playwright')
+const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave','Base Camp','Neon Relay','Overclock','Night Tram']
+const keys = ['crew','tek','witch','emo','dill','calvin','bear','mark','florian']
 const slug = name => name.toLowerCase().replaceAll(' ', '-')
 const theme = name => 'hw-nous-' + slug(name)
 const plugin = name => 'hermeswatcher-nous' + (name === 'Collection' ? '' : '-' + slug(name))
-const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v2.2.0.zip')
+const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v2.3.0.zip')
 
 function extract(name) {
   const bytes = execFileSync(process.env.PYTHON || 'python', ['-m','zipfile','-l',archive(name)])
@@ -95,6 +95,73 @@ async function exercise(browser, pack) {
     await page.locator('.hw-nc').waitFor()
     console.log(pack ? 'Pack' : 'Standalone', name, 'passed')
   }
+  {
+    const run=await choose(8)
+    const actor=page.locator('.person')
+    const pose=(n,timeout=4700)=>page.locator('.person[data-pose="'+n+'"]').waitFor({timeout})
+    const shot=async name=>{if(process.env.NIGHT_PROOF)await page.screenshot({path:path.join(process.env.NIGHT_PROOF,(pack?'all-':'single-')+name+'.png')})}
+    await page.waitForTimeout(450)
+    await shot('idle')
+    const box=await actor.boundingBox()
+    await page.mouse.move(box.x+box.width/2,box.y+box.height*.4)
+    await pose(3)
+    await page.mouse.move(9,9)
+    await page.locator('textarea').fill('Local unsent draft')
+    await pose(6);await pose(7)
+    await page.waitForTimeout(820)
+    const world=page.locator('.nc-world')
+    const stops=async()=>world.evaluate(c=>{
+      const d=c.getContext('2d').getImageData(0,0,c.width,180).data
+      let k=0
+      for(let i=3;i<d.length;i+=4)if(d[i]>170&&d[i-2]>160)k++
+      return k
+    })
+    assert.ok(await stops()>380,'phone did not light the stops')
+    await shot('phone')
+    await pose(8);await shot('signal')
+    await page.locator('textarea').fill('')
+    await page.mouse.move(325,410);await page.mouse.move(840,410,{steps:18})
+    await page.waitForTimeout(150)
+    assert.ok(await page.locator('.hw-nc > canvas:last-child').evaluate(c=>c.getContext('2d').getImageData(320,200,570,180).data.some((x,i)=>i%4===3&&x>140)),'app icons did not lift')
+    await page.mouse.click(485,759)
+    await pose(4)
+    await page.waitForTimeout(2160)
+    assert.ok(await world.evaluate(c=>{
+      const d=c.getContext('2d').getImageData(0,605,1440,250).data
+      let k=0
+      for(let i=0;i<d.length;i+=4)if(d[i]>95&&d[i+1]<56&&d[i+2]<40&&d[i+3]>150)k++
+      return k>1000
+    }),'tram missing on painted rails')
+    await shot('tram')
+    await pose(5);await shot('rest')
+    const firstSwipe=await actor.getAttribute('data-swipe')
+    assert.ok(['up','down'].includes(firstSwipe),'seated phone missing')
+    await page.waitForFunction(s=>{
+      const a=document.querySelector('.person')
+      return a.dataset.pose==='5'&&a.dataset.swipe&&a.dataset.swipe!==s
+    },firstSwipe,{timeout:1600})
+    await shot('swipe')
+    await page.locator('.person:not([data-away])').waitFor({timeout:7200})
+    await run('ncinteractive')
+    await page.waitForFunction(()=>document.querySelector('.nc-world')?.width>=1440)
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))
+    await page.mouse.click(430,210)
+    await page.waitForTimeout(1340)
+    assert.ok(await stops()>350,'sky stops missing')
+    assert.equal(await page.locator('.person[data-away]').count(),0)
+    await run('portrait')
+    await page.locator('.hw-nc.portrait').waitFor()
+    assert.ok(await actor.evaluate(el=>getComputedStyle(el).maskImage.includes('data:image/webp')))
+    await run('portrait')
+    await run('ncambient')
+    await page.locator('textarea').fill('ambient')
+    await page.waitForTimeout(600)
+    assert.equal(await page.locator('.person[data-pose]').count(),0)
+    await run('ncalive')
+    assert.deepEqual(issues,[])
+    console.log('Night Tram phone, linked stops, app icons, crossing, jump, sit, return, portrait and modes passed')
+  }
+
   for (const i of [6,7]) {
     // Opening a fresh theme in a collapsed split view must keep its hidden stage
     // asleep when the layout is measured again without a size change.
@@ -198,7 +265,7 @@ async function exercise(browser, pack) {
   await page.emulateMedia({reducedMotion:'no-preference'})
   console.log('Base Camp map sequence, silhouette and reduced motion passed')
   // Switch in the opposite registration order and check accent selection.
-  for (const i of [7,6,5,4,3,2,1,0]) await choose(i)
+  for (const i of [8,7,6,5,4,3,2,1,0]) await choose(i)
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.evaluate(()=>sdk.requestTheme('hw-nous-gold-rush-accent-blue'))
   await page.locator('[data-nc-host="witch"] .hw-nc').waitFor()

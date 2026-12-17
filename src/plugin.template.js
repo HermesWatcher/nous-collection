@@ -1,5 +1,5 @@
 import { THEMES_AREA, PALETTE_AREA, requestTheme, host as sdkHost } from '@hermes/plugin-sdk'
-// HermesWatcher · Nous collection 2.2.0. No chat content or network requests.
+// HermesWatcher · Nous collection 2.3.0. No chat content or network requests.
 // @ART
 // @THEMES
 const palettes=themes.map(([key,label,name,icon,light,bg,mid,hint])=>{
@@ -11,7 +11,8 @@ const palettes=themes.map(([key,label,name,icon,light,bg,mid,hint])=>{
  ['#160f23','#241834','#3f2c52','#d6bfdc','#543c61'],
  ['#050916','#0c1630','#1d2d50','#cdc6ba','#283a60'],
  ['#14081a','#291128','#47203b','#e9c0d5','#693352'],
- ['#0c110f','#1d211d','#343629','#d2d7bc','#5e523b']][themes.findIndex(v=>v[0]===key)]
+ ['#0c110f','#1d211d','#343629','#d2d7bc','#5e523b'],
+ ['#06181b','#102b30','#264044','#d9d3b8','#4f6963']][themes.findIndex(v=>v[0]===key)]
  const fg='#f6f8ff',colors={background:bg,foreground:fg,sidebarBackground:side,sidebarBorder:border,card,cardForeground:fg,muted,mutedForeground:dim,popover:card,popoverForeground:fg,primary:light,primaryForeground:bg,secondary:muted,secondaryForeground:fg,accent:muted,accentForeground:fg,border,input:border,ring:light,midground:light,composerRing:light,destructive:'#ff8998',destructiveForeground:bg,userBubble:muted,userBubbleBorder:border}
  return {name:'hw-nous-'+label.toLowerCase().replaceAll(' ','-'),label,description:name+' · '+hint,colors,darkColors:{...colors}}
 })
@@ -145,7 +146,7 @@ export default {
    if(i<0){style.remove();return}
    if(!style.isConnected){
     style.textContent=css.replaceAll('__ATLAS__',art.cast)
-      .replace(/__(CALVIN|BEAR|MARK)__/g,(_,key)=>art['cast-'+key.toLowerCase()]||'')
+      .replace(/__(CALVIN|BEAR|MARK|FLORIAN)__/g,(_,key)=>art['cast-'+key.toLowerCase()]||'')
     document.head.append(style)
    }
    listen()

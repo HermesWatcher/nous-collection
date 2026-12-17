@@ -23,6 +23,67 @@ function boat(x,y,k){
  glow(-9,-39,11,'#ffb962');dot(g,-9,-39,1.8,'white')
  g.restore()
 }
+// The departure clock is independent of the phone handoff. Coordinates follow
+// the painted rail and the station lamp when the landing window changes size.
+function nightTram(t,s,bottom,L,Y,X,phase){
+ const rail=Y(.134),lamp=X(.884)
+ g.save()
+ g.globalAlpha=1
+ for(const [u,v] of [[.061,.46],[.252,.53],[.658,.565],[.677,.52],[.885,.43],[.958,.51]]){
+  glow(X(u),Y(v),L*.09,'#ffc764',.32+.11*Math.sin(s*2.1+u*50))
+ }
+ // Fine drifting snow over the square, with short-lived ripples in the puddles.
+ for(let i=0;i<46;i++){
+  const v=phase(i*.381+s*(.046+i%4*.009)),u=phase(i*.618+v*.046+Math.cos(s+i)*.004)
+  const x=X(u),y=Y(1.04-v)
+  g.globalAlpha=Math.sin(v*Math.PI)*.67
+  dot(g,x,y,U*(1+i%3*.4),'#fff5d6')
+ }
+ g.globalAlpha=1
+ if(handoff){
+  const u=limit((t-handoff.t)/3680)
+  if(u>=1)handoff=null
+  else{
+   const progress=limit(u*1.7),v=progress*5
+   const y=Math.max(12*U,Math.min(B.y-sizeUnit*.345,H*.137))
+   const from=limit(handoff.x,W*.16,W*.84)
+   const nodes=[[from,y+U*13],[X(.65),y+U*13],[X(.6),y+U*36],[X(.4),y+U*36],[X(.35),y+U*13],[X(.18),y+U*13]]
+   // Mirror the line when the clicked stop is left of centre.
+   if(from<W*.5)for(let i=1;i<nodes.length;i++)nodes[i][0]=W-nodes[i][0]
+   nodes[0][0]=from<W*.5?X(.18):X(.82)
+   g.globalAlpha=limit((1-u)*4)*limit(u*14)
+   line(g,nodes,'#fff2c34a',1.8*U)
+   for(let j=0;j<6;j++){
+    let [x,y]=nodes[j]
+    if(j<5&&v>j){
+     const [x1,y1]=nodes[j+1],k=limit(v-j),px=x+(x1-x)*k,py=y+(y1-y)*k
+     line(g,[[x,y],[px,py]],'#95f4d7',2.6*U)
+     if(k<1){glow(px,py,20*U,'#c0fff5');dot(g,px,py,4*U,'#fff')}
+    }
+    if(v>=j)glow(x,y,22*U,'#ffbf66')
+    dot(g,x,y,5.5*U,v>=j?'#fff2c2':'#a8bfb8')
+    dot(g,x,y,3*U,'#173d3b')
+   }
+   glow(lamp,Y(.40),L*.18,'#ffcb72',progress)
+  }
+ }
+ g.globalAlpha=1
+ const q=((t-tramStart)%29000)/6200
+ if(tram?.naturalWidth&&q>=0&&q<1){
+  const w=Math.min(W*.51,L*1.14),h=w*tram.naturalHeight/tram.naturalWidth
+  const x=(W+w)*q-w,y=rail-h*.924
+  g.save()
+  g.translate(x,rail)
+  g.scale(1,-.32);g.globalAlpha=.25
+  g.drawImage(tram,0,y-rail,w,h)
+  g.restore()
+  g.drawImage(tram,x,y,w,h)
+  glow(x+w*.984,y+h*.63,h*.37,'#ffe489',.91)
+  glow(x+w*.984,rail+h*.09,h*.23,'#ffc174',.42)
+ }
+ g.restore()
+}
+
 function landscape(t){
  const s=(t-born)/1000,bottom=H-offset,L=landH,Y=f=>bottom-L*f,X=f=>W*f
  const phase=(f)=>f-Math.floor(f),go=fanfare?limit(1-(t-fanfare)/3900):0
@@ -217,6 +278,7 @@ function landscape(t){
    g.fillStyle=color;g.fillRect(x-1.6*U,y-1.6*U,3.2*U,3.2*U)
   }
  }
+ if(theme===8)nightTram(t,s,bottom,L,Y,X,phase)
  if(theme===4||theme===5||!theme){
   let q=phase(s*.093+.73)*6
   if(q<1)streak(X(.7-.57*q),H*(.04+.22*q),W*.14,-H*.054,2.6*U,'#ffead6')

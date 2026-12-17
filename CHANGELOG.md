@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+
+- Night Tram joins the collection as the ninth theme. Florian passes a signal from his phone along a line of stops above Vienna. Sweep the app icons and click the street to bring in the tram.
+- In Alive mode Florian can walk, jump down, sit by the tracks and return. At rest he scrolls on his phone. Tap him for a notification or type to light up the signal bars. A second click keeps a moving tram on its route.
+- The original eight themes retain their names and IDs. Choose the complete pack or individual downloads.
+
 ## 2.2.0
 
 - Neon Relay brings Bear to a neon seaside café. Type in an empty chat to watch him draw on his tablet. Brush coffee beans off the prompt or click the boulevard for a cascade of windows.

@@ -1,5 +1,12 @@
 // Positions are expressed in the chat surface's CSS pixels. A click follows the
 // visible actor, even when the actor is walking or down by the water.
+const tram=theme===8?new Image():null
+if(tram)tram.src=art.tram
+let tramStart=0,handoff=null,phonePulse=0,appBadge=0
+function dispatch(t,x,y,street){
+ handoff={t,x,y}
+ if(street&&(t-tramStart)%29000>=6200)tramStart=t
+}
 const world=document.createElement('canvas'),g=world.getContext('2d')
 world.className='nc-world';land.after(world)
 const peak=document.createElement('div'),headline=scene.querySelector('.nc-headline')
@@ -16,15 +23,22 @@ let pointer=null,outing=null,loop=0,stamp=0,born=0,lastTouch=0,encore=0,fanfare=
 const limit=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=v=>v*v*(3-2*v)
 const activePlay=()=>prefs.level==='alive'&&!portrait
 function frame(a,j,age){
- const moving=(a.n===6||a.n===7)&&j>=7
+ const mobile=a.n===8&&(j===5||j===6||j===7||j===8)
+ const moving=mobile||(a.n===6||a.n===7)&&j>=7
+ if(a.n===8&&j!==5)delete a.el.dataset.swipe
  if(a.frame===j&&!moving)return
  if(j===-1||portrait){a.cv.hidden=true;delete a.el.dataset.pose;a.frame=-1;return}
  if(!a.img.naturalWidth)return
- const [x,y,w,h]=frames[a.n][j],c=a.cv.getContext('2d')
+ const up=j===5&&mobile&&age%1160>705&&age%1160<1080
+ if(mobile&&j===5)a.el.dataset.swipe=up?'up':'down'
+ const [x,y,w,h]=frames[a.n][up?9:j],c=a.cv.getContext('2d')
  if(a.frame!==j){a.cv.width=w;a.cv.height=h}
  else c.clearRect(0,0,w,h)
  c.drawImage(a.img,x,y,w,h,0,0,w,h)
- if(moving){
+ if(mobile){
+  screenLight(c,j,age,w,h)
+  if(a.frame===j)return
+ }else if(moving){
   // Device details are keyed in original sheet coordinates.
   c.save();c.translate(-x,-y);deviceDetail(c,a.n,j,age);c.restore()
   if(a.frame===j)return
@@ -33,7 +47,8 @@ function frame(a,j,age){
  a.el.dataset.pose=String(j);a.frame=j
 }
 function sleepScene(){
- cancelAnimationFrame(loop);loop=0;outing=pointer=null;stamp=meteor=encore=fanfare=lookAt=hoverStart=0
+ phonePulse=appBadge=0
+ tramStart=0;handoff=null;cancelAnimationFrame(loop);loop=0;outing=pointer=null;stamp=meteor=encore=fanfare=lookAt=hoverStart=0
  peak.hidden=true;headline.style.opacity=''
  for(let a of troupe){
   frame(a,-1);a.el.style.transform='';delete a.el.dataset.away
@@ -48,6 +63,7 @@ function startScene(){
  world.width=Math.round(W*scale);world.height=Math.round(H*scale)
  g.setTransform(scale,0,0,scale,0,0)
  born=lastTouch=now()
+ tramStart=born-3000
  troupe.forEach(a=>a.rect=coords[a.i])
  loop=requestAnimationFrame(tick)
 }
@@ -65,13 +81,18 @@ function track(x,y,t){
  return a?.rect
 }
 function signature(a,t){
- lastTouch=t;a.since=t;a.until=t+[0,5600,3550,4020,4140,4800,4500,4500][a.n]
+ lastTouch=t;a.since=t;a.until=t+[0,5600,3550,4020,4140,4800,4500,4500,4500][a.n]
  const {x,y,h,w}=a.rect
  if(a.n===1){burst(1,x,y+h*.64,10)}
  if(a.n===2){add('glint',x-w*.21,y+h*.27,468,{vx:w*.41,vy:0})}
  if(a.n===3){burst(3,x-w*.24,y+h*.86);add('route',x-w*.24,y+h*.84,1950,{tx:W*.84,ty:H-offset-landH*.55})}
  if(a.n===4){add('radio',x+w*.33,y+h*.34,1320);add('signal',x+w*.33,y+h*.34,1620,{tx:W*.51,ty:H-offset-landH*.94})}
  if(a.n===5){add('glint',x-w*.16,y+h*.12,620,{vx:w*.12,vy:0});burst(5,W*.583,H-offset-landH*.2,12)}
+ if(a.n===8){
+  dispatch(t,x,y+h*.45,false)
+  phonePulse=t
+  add('message',x-h*.23,y+h*.24,1680)
+ }
  if(a.n===6||a.n===7)consoleEffect(x,y,true)
  fanfare=t
 }
@@ -80,7 +101,12 @@ function typing(e){
  const t=now();lastTouch=t
  if(t-lookAt<235)return
  lookAt=t
- const a=troupe.find(a=>a.n===1||a.n===5||a.n===6||a.n===7)
+ if(theme===8){
+  if(!phonePulse||t-phonePulse>2000)phonePulse=t
+  wake()
+  if(!outing&&!portrait&&troupe[0].until>t&&(!handoff||t-handoff.t>3150))dispatch(t,B.x+B.w*.75,B.y,false)
+ }
+ const a=troupe.find(a=>a.n===1||a.n===5||a.n===6||a.n===7||a.n===8)
  if(a&&!outing&&!portrait&&a.until<t)signature(a,t)
  else if(theme)burst(theme,B.x+B.w*.55+Math.sin(t*.003)*B.w*.28,B.y-9*U,2)
  else if(!relay&&!outing)relayStart()
@@ -164,6 +190,9 @@ function actor(a,t){
   }else if(n===3){
    j=age<560?6:7+(Math.floor(age/310)%2)
    if(j===8&&a.frame===7&&!portrait){burst(3,x-p.w*.3,y-14*U);burst(3,x-p.w*.3,y-14*U)}
+  }else if(n===8){
+   j=age<520||age>4160?6:age<2570?7:8
+   if(j===8&&a.frame===7)star(g,x+p.w*.43,y-p.h*.68,14*U,tones[n])
   }else if(n===6||n===7){
    j=age<520||age>4160?6:age<2570?7:8
    if(j===8&&a.frame===7)star(g,x-p.w*.34,y-p.h*.52,13*U,tones[n])
@@ -178,6 +207,7 @@ function actor(a,t){
  }else if(!portrait){
   const beat=(t-born-460*a.i)%12500
   if(activePlay()&&quiet%28000>18000&&quiet%28000<24200)j=5
+  else if(n===8&&activePlay()&&!near&&quiet%28000>6600&&quiet%28000<9700)j=7
   else if(!theme&&encore&&t-encore-a.i*250>0&&t-encore-a.i*250<720){
    j=4;y-=Math.sin((t-encore-a.i*250)*Math.PI/720)*p.h*.28
   }else if(near||activePlay()&&beat>3810&&beat<5150)j=3
@@ -187,12 +217,13 @@ function actor(a,t){
  if(!portrait){
   if(j===5)z*=theme?.79:.68
   if((n===1||n===6||n===7)&&j>=6)z*=.86
+  if(n===8&&j===8)z*=.96
   if(!theme&&j>3&&j!==5)z*=.86
   if(j<0||j===3||j===5)y-=U*(1+Math.sin((t-born)*.0029+n))*1.8
   if(near&&j===3)y-=Math.sin(limit((t-hoverStart)/560)*Math.PI)*9*U
   a.el.toggleAttribute('data-away',!!outing)
   a.el.style.transform='translate('+(x-p.x)+'px,'+(y-p.y-p.h)+'px) rotate('+angle+'rad) scale('+(flip?-z:z)+','+z+')'
-  frame(a,j,age)
+  frame(a,j,n===8&&(j===5||a.until<=t)?t-born:age)
  }
  a.rect={x,y:y-p.h*z,h:p.h*z,w:p.w*z,n}
  return done
@@ -202,6 +233,10 @@ function tick(t){
  loop=requestAnimationFrame(tick)
  if(t-stamp<(prefs.level==='ambient'?78:32))return
  stamp=t
+ if(theme===8&&prefs.level!=='ambient'){
+  const badge=Math.floor((t-born)/3800)
+  if(badge!==appBadge){appBadge=badge;wake()}
+ }
  if(hover===2&&hoverStart&&t-hoverStart>465&&!outing){
   let a=troupe.find(a=>a.n===2)
   if(a&&pointer&&pointer.y<a.rect.y+a.rect.h*.46&&a.until<t){signature(a,t);hoverStart=0}

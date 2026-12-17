@@ -3,6 +3,17 @@ let pile=[],previous=null,timer=0
 function seedPile(){
  let seed=339+theme,rand=()=>((seed=seed*16807%2147483647)/2147483647)
  pile=[];const start=now()
+ if(theme===8){
+  // Keep the icons evenly spaced and large enough to read in the gallery.
+  const size=limit(B.w/26,14,29),pad=size*.82,slots=Math.max(6,Math.floor((B.w-pad*2)/(size*1.35)))
+  for(let i=0;i<=slots;i++){
+   const x=B.x+pad+(B.w-pad*2)*i/slots
+   if(!portrait&&coords.some(p=>Math.abs(p.x-x)<p.w*.41+size*.54))continue
+   pile.push({x,y:B.y-size*.59,n:8,k:pile.length%8,scale:size/24,angle:0,phase:rand()*tau,
+    fly:0,fall:0,refill:0,drop:530+rand()*330,slot:pile.length})
+  }
+  return
+ }
  const u=Math.min(1.25,Math.max(.58,U)),count=Math.max(12,Math.floor((B.w-40)/(u*(theme===4?23:17))))
  for(let i=0;i<count;i++){
   const x=B.x+22+(B.w-44)*(i+rand()*.45)/count
@@ -14,7 +25,7 @@ function seedPile(){
   for(let j=0;j<depth;j++){
    const k=Math.floor(rand()*3),scale=u*(.76+rand()*.38)
    let angle=(rand()-.5)*(n===3?1.44:1.18)
-   const thick=n===1?6+6*Math.abs(angle):n===2?5:n===3||n===7?8:6
+   const thick=n===1?6+6*Math.abs(angle):n===2?5:n===3||n===7||n===8?8:6
    const y=B.y-(thick+j*(n===2?6:8))*scale
    pile.push({x:x+j*3*u,y,n,k,scale,angle,phase:rand()*tau,delay:0,fall:0,fly:0,
      drop:500+rand()*530,refill:still||rand()<.56?0:start+rand()*2700+j*170})
@@ -51,6 +62,8 @@ function drawPiece(c,p,x,y,s,turn,air,t){
    c.beginPath();c.arc(10,0,6,.85,5.55);c.lineTo(9,0);c.closePath();c.fillStyle='#bde0f6';c.fill()
    line(c,[[2,0],[-4,0]],'#fe952a',2)
   }
+ }else if(n===8){
+  appGlyph(c,p,air,t)
  }else if(n===6){
   // Glossy beans under pink and cyan streetlights.
   const gloss=c.createLinearGradient(0,-6,0,6)
@@ -105,7 +118,7 @@ function brush(x,y,t){
   const dir=Math.abs(speed)>.08?Math.sign(speed):p.x<x?-1:1
   p.dx=dir*(44+Math.random()*74+Math.min(155,Math.abs(speed)*110))*p.scale
   p.dy=(64+Math.random()*52+Math.min(84,Math.abs(speed)*64))*p.scale
-  p.spin=dir*(3+Math.random()*6);p.duration=[0,1410,830,990,1700,1250,1080,930][p.n]+Math.random()*250
+  p.spin=dir*(3+Math.random()*6);p.duration=[0,1410,830,990,1700,1250,1080,930,1160][p.n]+Math.random()*250
   hit++
  }
  if(hit){wake();if(theme===4&&t-since>180){add('radio',x,B.y,920);since=t}}
@@ -117,11 +130,19 @@ function armRefill(t){
  if(Number.isFinite(next))timer=setTimeout(wake,Math.max(25,next-t))
 }
 function drawPile(c,t){
- let busy=false
+ let busy=theme===8&&phonePulse>0&&t-phonePulse<2270
  for(const p of pile){
   let {x,y,n,scale:s,angle:a}=p,air=0,alpha=1
   if(p.fly){
    let u=Math.max(0,(t-p.fly)/p.duration)
+   if(n===8&&p.k===0&&u>.32){
+    p.fly=0;p.refill=t+1600
+    for(let i=0;i<6;i++){
+     const a=i*tau/6
+     add('glint',x+p.dx*.42,y-p.dy*.81,330,{vx:Math.cos(a)*21,vy:Math.sin(a)*21})
+    }
+    continue
+   }
    if(u>=1){p.fly=0;p.refill=t+720+Math.random()*3550;continue}
    busy=true;air=u+.001
    const arc=4*u*(1-u),sway=Math.sin(u*11+p.phase)

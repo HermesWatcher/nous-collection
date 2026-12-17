@@ -4,13 +4,13 @@
 
 From the repository root, run `python build.py` with Python 3.10 or newer. The build uses only the standard library. No GitHub access or Hermes credentials are needed.
 
-The `dist` directory receives nine installable ZIPs and `SHA256SUMS.txt`. Each ZIP holds one folder containing `plugin.js`, the installation guide with the code license and the Lucide license. The builder checks the archive CRC and compares each entry to its input. To check a downloaded file, compare its digest with the matching line in the [release checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.2.0/SHA256SUMS.txt).
+The `dist` directory receives ten installable ZIPs and `SHA256SUMS.txt`. Each ZIP holds one folder containing `plugin.js`, the installation guide with the code license and the Lucide license. The builder checks the archive CRC and compares each entry to its input. To check a downloaded file, compare its digest with the matching line in the [release checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.3.0/SHA256SUMS.txt).
 
 | System | Example for the full pack |
 | --- | --- |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\Nous-Collection-v2.2.0.zip` |
-| macOS | `shasum -a 256 Nous-Collection-v2.2.0.zip` |
-| Linux | `sha256sum Nous-Collection-v2.2.0.zip` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\Nous-Collection-v2.3.0.zip` |
+| macOS | `shasum -a 256 Nous-Collection-v2.3.0.zip` |
+| Linux | `sha256sum Nous-Collection-v2.3.0.zip` |
 
 ## Source map
 
@@ -18,7 +18,7 @@ The `dist` directory receives nine installable ZIPs and `SHA256SUMS.txt`. Each Z
 - [Theme definitions](../src/themes.js), [layout](../src/art.css) and [host styles](../src/host.css) set the appearance.
 - [Characters](../src/living.js), [landscapes](../src/world.js), [sky](../src/sky.js) and [prompt items](../src/pile.js) handle interaction.
 - [Signals](../src/signals.js) draws the browser windows, GPU fans, shield and device details for Bear and Mark S.
-- [Artwork](../art) contains a shared portrait atlas, three individual portraits, eight backgrounds and seven pose sheets. [Frame coordinates](../src/frames.json) select poses. Keep the device coordinates in signals.js aligned when changing the last row of a sheet.
+- [Artwork](../art) contains a shared portrait atlas, four individual portraits, nine backgrounds, a streetcar and eight pose sheets. [Frame coordinates](../src/frames.json) select poses. Keep the device coordinates in signals.js aligned when changing the last row of a sheet.
 - [Builder](../build.py) embeds the assets and styles. A standalone registers one palette and its commands. After Hours uses the crew's four pose sheets. Solo downloads include only the selected landscape, the corresponding pose sheet, the shared portrait atlas and any dedicated portrait for that character.
 
 ## Offline browser check
@@ -33,9 +33,11 @@ npx playwright install chromium
 node tests/smoke.cjs
 ```
 
-Set `PYTHON` or `HW_CHROME` to an executable path if needed. The [test](../tests/smoke.cjs) extracts the JavaScript from each locally built archive and checks module syntax. It substitutes a small Desktop SDK adapter for offline Chromium. It checks the pack, all eight standalones together, registration conflicts, theme switching, signature actions including Calvin’s three map poses, landscape visits, silhouette mode, hiding during conversations, reduced motion and disposal. For Neon Relay and Overclock, it also checks animated props, effects, prompt sweeps, mode changes, narrow layouts and a complete trip into the landscape and back. Unexpected network requests or page errors fail the check.
+Set `PYTHON` or `HW_CHROME` to an executable path if needed. The [test](../tests/smoke.cjs) extracts the JavaScript from each locally built archive and checks module syntax. It substitutes a small Desktop SDK adapter for offline Chromium. It checks the pack, all nine standalones together, registration conflicts, theme switching, signature actions including Calvin’s three map poses, landscape visits, silhouette mode, hiding during conversations, reduced motion and disposal. For Night Tram, Neon Relay and Overclock, it also checks animated props, effects, prompt sweeps, mode changes, narrow layouts and a complete trip into the landscape and back. Unexpected network requests or page errors fail the check.
 
 ## Compatibility
+
+Night Tram’s phone revision was tested in a clean Linux build of Hermes Desktop (source ff032cf91d, Electron 44.10.2). The tenth Florian frame shows the alternate seated swipe and is used with frame 5. The streetcar is an additional embedded image in the full pack and standalone download.
 
 The original five themes were demonstrated in Hermes Desktop v1.0.4 on Linux. The standalone editions were checked in the offline harness. Other native configurations, including macOS, may behave differently. Desktop layout changes can affect scene placement. The preview footage uses a new chat. No prompt submission or model connection is required to see the effects.
 

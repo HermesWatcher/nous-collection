@@ -1,4 +1,4 @@
-"""Validate the nine distribution archives without executing plugin code."""
+"""Validate the ten distribution archives without executing plugin code."""
 import hashlib
 import json
 from pathlib import Path
@@ -41,7 +41,7 @@ def verify():
                 check(len(expected[item.filename]) == item.file_size, item.filename)
                 check(archive.read(item) == expected[item.filename], item.filename)
         if index:
-            check(len(frames[index]) == 9, title)
+            check(len(frames[index]) == (10 if index == 8 else 9), title)
             for x, y, width, height in frames[index]:
                 check(0 <= x < x + width <= 1254 and 0 <= y < y + height <= 1254, title)
         print(path.name, 'matches local sources and SHA256SUMS')
