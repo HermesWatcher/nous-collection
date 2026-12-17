@@ -1,4 +1,4 @@
-let pointerWave=0
+let pointerWave=0,rotorAngle=0,lastRotor=0
 function glow(x,y,r,color,alpha=1){
  if(r<.5)return
  const fill=g.createRadialGradient(x,y,0,x,y,r)
@@ -143,6 +143,79 @@ function landscape(t){
   }
   g.globalAlpha=1
   glow(X(.166),Y(.31),(70+4*Math.sin(s*2.1))*U,'#ffb25a',.32)
+ }
+ if(theme===6){
+  g.save()
+  g.translate(0,bottom-L);g.scale(W/2172,L/724)
+  glow(989,453,153+149*heat,'#ff906c',.31+.075*Math.sin(s*1.5))
+  glow(1947,186,128+80*heat,'#ff2d9e',.23+.15*Math.sin(s*3))
+  for(const [x,y] of [[301,559],[446,552]]){
+   glow(x,y,37+94*heat,'#ffb772',.41+heat)
+   if(heat>.1)star(g,x,y,34*heat,'#fff2c0')
+  }
+  for(let i=0;i<19;i++){
+   const q=phase(i*.335+s*.43)
+   const x=979+Math.sin(i*5+s*.6)*54,y=480+phase(i*.724)*36
+   g.globalAlpha=.62*Math.sin(pi*q)
+   line(g,[[x,y],[x+12+27*q,y]],'#ffebb6',2.6)
+  }
+  g.restore()
+  // Fine rain and horizontal strips of reflected pink and blue on the pavement.
+  for(let i=0;i<54;i++){
+   const v=phase(i*.317+s*(.48+.035*(i%3)))
+   const x=X(phase(i*.669-v*.033)),y=Y((1-v)*.98)
+   g.globalAlpha=.45*Math.sin(v*pi)
+   line(g,[[x,y],[x-2*U,y+10*U]],i%3?'#fdbce8':'#9efbff',1.2*U)
+  }
+  for(let i=0;i<34;i++){
+   const q=phase(i*.277+s*.64),x=X(phase(i*.715)),y=Y(.014+phase(i*.371)*.16)
+   const color=i%2?'#ff85db':'#85faff'
+   g.globalAlpha=(.33+heat)*Math.sin(q*pi)
+   line(g,[[x,y],[x+(8+27*q)*U,y]],color,1.8*U)
+  }
+  if(p&&p.y>Y(.26)){
+   const q=limit((t-p.t)/1100)
+   g.globalAlpha=.87*(1-q)
+   ring(g,p.x,p.y,66*U*q,'#87fff7',.25)
+  }
+ }
+ if(theme===7){
+  // Work in artwork coordinates so both rotors stay centered on their bearings.
+  g.save()
+  g.translate(0,bottom-L);g.scale(W/2172,L/724)
+  rotorAngle=(rotorAngle+limit(t-lastRotor,0,100)*(.0011+.0075*heat))%tau
+  lastRotor=t
+  for(const [x,y,rx,ry] of [[1819,442,45,54],[1955,437,52,58]]){
+   g.save();g.translate(x,y);g.scale(rx,ry)
+   g.rotate(rotorAngle)
+   g.globalAlpha=.34+heat*.6
+   for(let j=0;j<9;j++){
+    g.rotate(tau/9)
+    g.beginPath();g.moveTo(0,-.35);g.quadraticCurveTo(.32,-.77,.04,-.98)
+    g.lineTo(.43,-.88);g.quadraticCurveTo(.43,-.57,.12,-.35)
+    g.fillStyle='#b7d863';g.fill()
+   }
+   g.restore()
+   glow(x,y,62+83*heat,'#dfff6e',.08+.35*heat)
+  }
+  const signal=phase(s*.69)
+  glow(388+70*signal,530+14*Math.sin(signal*tau*2.5),11+12*heat,'#e7ff81',.85)
+  glow(1995,261,111+30*heat,'#ffac4b',.31+.07*Math.sin(s*1.7))
+  g.restore()
+  // Heat rises from the racks. A nearby pointer catches the embers.
+  const pull=p?limit(1-(t-p.t)/1650)*limit((p.y-B.y-B.h)/82):0
+  for(let i=0;i<48;i++){
+   const q=phase(i*.325+s*(.108+.022*(i%5)))
+   let x=X(phase(i*.613))+Math.sin(q*9+i)*17*U,y=Y(q*(.63+heat*.52))
+   if(p&&i<12){
+    const a=s*2.2+i*.85,r=(29+3*i)*U
+    x+=(p.x+r*Math.cos(a)-x)*pull;y+=(p.y+r*Math.sin(a)-y)*pull
+   }
+   const color=i%3?'#ffaf6e':'#dcff81'
+   g.globalAlpha=Math.sin(q*pi)*.92
+   glow(x,y,U*(8+heat*17),color,.54)
+   g.fillStyle=color;g.fillRect(x-1.6*U,y-1.6*U,3.2*U,3.2*U)
+  }
  }
  if(theme===4||theme===5||!theme){
   let q=phase(s*.093+.73)*6

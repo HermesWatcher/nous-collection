@@ -1,4 +1,4 @@
-"""Build one complete Hermes Desktop plugin and six standalone plugins."""
+"""Build one complete Hermes Desktop plugin and eight standalone plugins."""
 import base64
 import hashlib
 import json
@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
-VERSION = '2.1.0'
+VERSION = '2.2.0'
 PREFIX = 'hermeswatcher-nous'
 # Indexes match the runtime's palette and pose tables.
 SCENES = [
@@ -18,6 +18,8 @@ SCENES = [
     ('emo', 'Blueprint', 'Tap emozilla for a repair, then sweep the tools away.'),
     ('dill', 'Shortwave', 'Tap Dill to radio the tower. Move through the jungle to stir the fireflies.'),
     ('calvin', 'Base Camp', 'Start typing and Calvin unfolds his map. Click the meadow to stoke the fire.'),
+    ('bear', 'Neon Relay', 'Hover for coffee. Type to see Bear sketch on a tablet. Click the boulevard to send up a stack of windows.'),
+    ('mark', 'Overclock', 'Type to see Mark S. work on a graphics card. Sweep the chips away and click the lab to spin the fans.'),
 ]
 
 
@@ -37,11 +39,11 @@ def replace_once(source, before, after):
 
 def bundle(index, plugin_id, title):
     # All editions share a portrait atlas. After Hours needs the crew's four pose sheets.
-    # Calvin is not in the shared atlas, so his editions add his own portrait.
+    # Newer characters have dedicated portraits outside that atlas.
     keys = [s[0] for s in SCENES]
     landscapes = keys if index is None else [keys[index]]
     actors = keys[1:] if index is None else keys[1:5] if index == 0 else [keys[index]]
-    portraits = ['cast-calvin'] if 'calvin' in actors else []
+    portraits = ['cast-' + k for k in actors if k in keys[5:]]
     images = ['cast', *portraits, *landscapes, *('poses-' + k for k in actors)]
     art = {}
     for key in images:
@@ -52,7 +54,7 @@ def bundle(index, plugin_id, title):
         'ART': 'const art=' + compact(art) + '\nconst css=' + compact(css),
         'THEMES': read('themes.js'),
         'PILE': read('pile.js'),
-        'SKY': read('sky.js'),
+        'SKY': read('sky.js') + '\n' + read('signals.js'),
         'LIVING': 'const frames=' + read('frames.json') + '\n' + read('living.js') + '\n' + read('world.js'),
     }
     template = read('plugin.template.js')
@@ -135,7 +137,7 @@ def build(index):
     }
     with ZipFile(path, 'w') as archive:
         for name, content in files.items():
-            entry = ZipInfo(f'{plugin_id}/{name}', (2026, 12, 15, 0, 0, 0))
+            entry = ZipInfo(f'{plugin_id}/{name}', (2026, 12, 16, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, content, compress_type=ZIP_DEFLATED, compresslevel=9)

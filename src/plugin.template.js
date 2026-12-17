@@ -1,5 +1,5 @@
 import { THEMES_AREA, PALETTE_AREA, requestTheme, host as sdkHost } from '@hermes/plugin-sdk'
-// HermesWatcher · Nous collection 2.1.0. No chat content or network requests.
+// HermesWatcher · Nous collection 2.2.0. No chat content or network requests.
 // @ART
 // @THEMES
 const palettes=themes.map(([key,label,name,icon,light,bg,mid,hint])=>{
@@ -9,7 +9,9 @@ const palettes=themes.map(([key,label,name,icon,light,bg,mid,hint])=>{
  ['#180d16','#2c1420','#522331','#e2b6b4','#643340'],
  ['#061326','#0c2036','#183859','#a7cde9','#23496e'],
  ['#160f23','#241834','#3f2c52','#d6bfdc','#543c61'],
- ['#050916','#0c1630','#1d2d50','#cdc6ba','#283a60']][themes.findIndex(v=>v[0]===key)]
+ ['#050916','#0c1630','#1d2d50','#cdc6ba','#283a60'],
+ ['#14081a','#291128','#47203b','#e9c0d5','#693352'],
+ ['#0c110f','#1d211d','#343629','#d2d7bc','#5e523b']][themes.findIndex(v=>v[0]===key)]
  const fg='#f6f8ff',colors={background:bg,foreground:fg,sidebarBackground:side,sidebarBorder:border,card,cardForeground:fg,muted,mutedForeground:dim,popover:card,popoverForeground:fg,primary:light,primaryForeground:bg,secondary:muted,secondaryForeground:fg,accent:muted,accentForeground:fg,border,input:border,ring:light,midground:light,composerRing:light,destructive:'#ff8998',destructiveForeground:bg,userBubble:muted,userBubbleBorder:border}
  return {name:'hw-nous-'+label.toLowerCase().replaceAll(' ','-'),label,description:name+' · '+hint,colors,darkColors:{...colors}}
 })
@@ -51,14 +53,14 @@ function mount(host,theme,prefs) {
   if(scene.parentElement!==host){host.prepend(scene);layoutKey=''}
   R=scene.getBoundingClientRect();W=R.width;H=R.height
   B={x:r.left-R.left,y:r.top-R.top,w:r.width,h:r.height}
-  still=prefs.paused||reduced.matches||B.y<70
+  sizeUnit=Math.min(B.w,Math.max(0,B.y-12)/(portrait?.415:.36),H*1.16)
+  still=prefs.paused||reduced.matches||B.y<70||sizeUnit<160
   const d=Math.min(devicePixelRatio||1,1.65)
   const key=[W,H,B.x,B.y,B.w,B.h,d,still].join('/')
   if(key===layoutKey)return
   layoutKey=key;stop()
   offset=B.y>H*.72?Math.max(0,Math.min(H*.25,H-B.y+8)):0
   scene.classList.toggle('dock',!!offset)
-  sizeUnit=Math.min(B.w,Math.max(0,B.y-12)/(portrait?.415:.36),H*1.16)
   U=sizeUnit/860
   stage.style.cssText='left:'+(B.x+(B.w-sizeUnit)/2)+'px;top:'+B.y+'px;width:'+sizeUnit+'px;--scale:'+sizeUnit/100+'px'
   stage.hidden=sizeUnit<160
@@ -141,7 +143,11 @@ export default {
    if(active===i&&!force)return
    clear();active=i
    if(i<0){style.remove();return}
-   if(!style.isConnected){style.textContent=css.replaceAll('__ATLAS__',art.cast).replaceAll('__CALVIN__',art['cast-calvin']||'');document.head.append(style)}
+   if(!style.isConnected){
+    style.textContent=css.replaceAll('__ATLAS__',art.cast)
+      .replace(/__(CALVIN|BEAR|MARK)__/g,(_,key)=>art['cast-'+key.toLowerCase()]||'')
+    document.head.append(style)
+   }
    listen()
    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-chat-surface']});sync()
   }

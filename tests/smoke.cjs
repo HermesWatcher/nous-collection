@@ -3,12 +3,12 @@ const assert = require('node:assert/strict')
 const {execFileSync} = require('node:child_process')
 const path = require('node:path')
 const {chromium} = require('playwright')
-const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave','Base Camp']
-const keys = ['crew','tek','witch','emo','dill','calvin']
+const scenes = ['After Hours','Evergreen','Gold Rush','Blueprint','Shortwave','Base Camp','Neon Relay','Overclock']
+const keys = ['crew','tek','witch','emo','dill','calvin','bear','mark']
 const slug = name => name.toLowerCase().replaceAll(' ', '-')
 const theme = name => 'hw-nous-' + slug(name)
 const plugin = name => 'hermeswatcher-nous' + (name === 'Collection' ? '' : '-' + slug(name))
-const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v2.1.0.zip')
+const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v2.2.0.zip')
 
 function extract(name) {
   const bytes = execFileSync(process.env.PYTHON || 'python', ['-m','zipfile','-l',archive(name)])
@@ -57,7 +57,7 @@ async function exercise(browser, pack) {
   const meta = await page.evaluate(()=>registered.map(x=>[x.area,x.id,x.data.id,x.owner]))
   assert.equal(new Set(meta.map(([area,id])=>area+':'+id)).size,meta.length)
   const commands = meta.filter(row=>row[0]==='commands')
-  assert.equal(new Set(commands.map(row=>row[2])).size,pack ? 11 : 36)
+  assert.equal(new Set(commands.map(row=>row[2])).size,pack ? scenes.length+5 : scenes.length*6)
   assert.deepEqual(meta.filter(row=>row[0]==='themes').map(row=>row[1]),scenes.map(theme))
   const choose = async i => {
     const owner = plugin(pack ? 'Collection' : scenes[i])
@@ -95,6 +95,90 @@ async function exercise(browser, pack) {
     await page.locator('.hw-nc').waitFor()
     console.log(pack ? 'Pack' : 'Standalone', name, 'passed')
   }
+  for (const i of [6,7]) {
+    // Opening a fresh theme in a collapsed split view must keep its hidden stage
+    // asleep when the layout is measured again without a size change.
+    await page.locator('section').evaluate(el => el.style.width='145px')
+    const run = await choose(i)
+    await page.waitForFunction(()=>document.querySelector('.nc-stage')?.hidden)
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+    await page.locator('textarea').fill('collapsed view '+i)
+    await page.mouse.click(710,730)
+    assert.deepEqual(issues,[])
+    await page.locator('section').evaluate(el => el.style.removeProperty('width'))
+    await page.waitForFunction(()=>document.querySelector('.nc-stage')?.hidden===false)
+    const actor = page.locator('.person')
+    await page.waitForTimeout(330)
+    const box = await actor.boundingBox()
+    // Arrival includes the 840 ms hop, up to 2900 ms walking and the standing beat.
+    const pose = n => page.locator('.person[data-pose="' + n + '"]').waitFor({timeout:n===5?5600:3400})
+    const checkDevice = async n => {
+      const draw = await actor.evaluate(async (el,n) => {
+        const cv = el.querySelector('canvas')
+        const first = cv.toDataURL()
+        await new Promise(r=>setTimeout(r,180))
+        return el.dataset.pose===String(n)&&first!==cv.toDataURL()
+      },n)
+      assert.ok(draw,'Missing device animation '+keys[i]+' pose '+n)
+    }
+    await page.mouse.move(box.x+box.width/2,box.y+box.height*.32)
+    await pose(3)
+    await page.mouse.move(230,135)
+    await page.locator('textarea').fill('draft for ' + keys[i])
+    await pose(6)
+    await pose(7)
+    await checkDevice(7)
+    await page.waitForTimeout(670)
+    // The top canvas contains only interactive effects and the settled prompt objects.
+    // Sample away from the actor and the prompt. A missing window stack or fan fails.
+    const pixels = async (x,y) => page.evaluate(([x,y]) => {
+      const canvas = document.querySelector('.hw-nc > canvas:last-child')
+      const data = canvas.getContext('2d').getImageData(x,y,144,84).data
+      let visible=0
+      for(let j=3;j<data.length;j+=4) if(data[j]>45)visible++
+      return visible
+    },[x,y])
+    assert.ok(await pixels(687,195)>2500,'Missing typing effect for '+keys[i])
+    await pose(8)
+    await checkDevice(8)
+    await run('ncinteractive')
+    await page.locator('.person:not([data-pose])').waitFor()
+    await page.mouse.click(570,93)
+    await page.waitForTimeout(1130)
+    assert.ok(await pixels(498,51)>2500,'Missing click effect for '+keys[i])
+    assert.equal(await page.locator('.person[data-away]').count(),0)
+    await page.mouse.move(300,409)
+    await page.mouse.move(850,409,{steps:16})
+    assert.ok(await pixels(529,305)>0,'No sweep response for '+keys[i])
+    await run('portrait')
+    await page.locator('.hw-nc.portrait').waitFor()
+    assert.ok(await actor.evaluate(el => getComputedStyle(el).maskImage.includes('data:image/webp')))
+    await run('portrait')
+    await run('ncambient')
+    await page.mouse.click(570,93)
+    await page.locator('textarea').fill('quiet mode')
+    await page.waitForTimeout(1000)
+    assert.equal(await pixels(498,51),0)
+    assert.equal(await pixels(687,195),0)
+    assert.equal(await page.locator('.person[data-pose],.person[data-away]').count(),0)
+    await run('ncalive')
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.setViewportSize({width:400,height:630})
+    await page.mouse.click(135,507)
+    await page.waitForTimeout(480)
+    assert.equal(await page.locator('.person[data-pose],.person[data-away]').count(),0)
+    const portrait=await actor.boundingBox()
+    assert.ok(portrait.x>=0&&portrait.y>=0&&portrait.x+portrait.width<=400)
+    await page.setViewportSize({width:1440,height:900})
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.waitForTimeout(340)
+    await page.mouse.click(730,790)
+    await pose(4)
+    await pose(5)
+    await page.waitForFunction(()=>!document.querySelector('.person[data-away]'),null,{timeout:6900})
+    assert.deepEqual(issues,[])
+    console.log(scenes[i], 'hover, typing, animated props, effect, sweep, modes, resize, jump, sit and return passed')
+  }
   const runBase = await choose(5)
   const calvin = page.locator('.person[data-n="5"]')
   assert.equal(await calvin.evaluate(el => el.style.getPropertyValue('--pos')), '50%')
@@ -114,7 +198,7 @@ async function exercise(browser, pack) {
   await page.emulateMedia({reducedMotion:'no-preference'})
   console.log('Base Camp map sequence, silhouette and reduced motion passed')
   // Switch in the opposite registration order and check accent selection.
-  for (const i of [4,3,2,1,0]) await choose(i)
+  for (const i of [7,6,5,4,3,2,1,0]) await choose(i)
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.evaluate(()=>sdk.requestTheme('hw-nous-gold-rush-accent-blue'))
   await page.locator('[data-nc-host="witch"] .hw-nc').waitFor()

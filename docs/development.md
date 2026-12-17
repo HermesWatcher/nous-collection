@@ -4,23 +4,26 @@
 
 From the repository root, run `python build.py` with Python 3.10 or newer. The build uses only the standard library. No GitHub access or Hermes credentials are needed.
 
-The `dist` directory receives seven installable ZIPs and `SHA256SUMS.txt`. Each ZIP holds one folder containing `plugin.js`, the installation guide with the code license and the Lucide license. The builder checks the archive CRC and compares each entry to its input. To check a downloaded file, compare its digest with the matching line in the [release checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.1.0/SHA256SUMS.txt).
+The `dist` directory receives nine installable ZIPs and `SHA256SUMS.txt`. Each ZIP holds one folder containing `plugin.js`, the installation guide with the code license and the Lucide license. The builder checks the archive CRC and compares each entry to its input. To check a downloaded file, compare its digest with the matching line in the [release checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.2.0/SHA256SUMS.txt).
 
 | System | Example for the full pack |
 | --- | --- |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\Nous-Collection-v2.1.0.zip` |
-| macOS | `shasum -a 256 Nous-Collection-v2.1.0.zip` |
-| Linux | `sha256sum Nous-Collection-v2.1.0.zip` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\Nous-Collection-v2.2.0.zip` |
+| macOS | `shasum -a 256 Nous-Collection-v2.2.0.zip` |
+| Linux | `sha256sum Nous-Collection-v2.2.0.zip` |
 
 ## Source map
 
 - [Plugin template](../src/plugin.template.js) registers palettes and commands, tracks new-chat surfaces and handles cleanup.
 - [Theme definitions](../src/themes.js), [layout](../src/art.css) and [host styles](../src/host.css) set the appearance.
 - [Characters](../src/living.js), [landscapes](../src/world.js), [sky](../src/sky.js) and [prompt items](../src/pile.js) handle interaction.
-- [Artwork](../art) contains the shared portrait atlas, Calvin's portrait, six backgrounds and five pose sheets. [Frame coordinates](../src/frames.json) select poses.
-- [Builder](../build.py) embeds the assets and styles. A standalone registers one palette and its commands. After Hours uses the crew's four pose sheets. Solo downloads include only the selected landscape, the matching pose sheet and the shared portrait atlas, plus Calvin's portrait for Base Camp.
+- [Signals](../src/signals.js) draws the browser windows, GPU fans, shield and device details for Bear and Mark S.
+- [Artwork](../art) contains a shared portrait atlas, three individual portraits, eight backgrounds and seven pose sheets. [Frame coordinates](../src/frames.json) select poses. Keep the device coordinates in signals.js aligned when changing the last row of a sheet.
+- [Builder](../build.py) embeds the assets and styles. A standalone registers one palette and its commands. After Hours uses the crew's four pose sheets. Solo downloads include only the selected landscape, the corresponding pose sheet, the shared portrait atlas and any dedicated portrait for that character.
 
 ## Offline browser check
+
+Run `python -B tests/verify_packages.py` from the repository root after building. It compares the local archives with source bytes, checksums, expected filenames and notices. Verify third-party code and the source of any external checksums separately. Only run the browser test on reviewed code.
 
 Build first. With Node.js 22 or newer and Python on your path, run these commands in a development checkout.
 
@@ -30,7 +33,7 @@ npx playwright install chromium
 node tests/smoke.cjs
 ```
 
-Set `PYTHON` or `HW_CHROME` to an executable path if needed. The [test](../tests/smoke.cjs) extracts the released JavaScript from each locally built archive and checks module syntax. It substitutes a small Desktop SDK adapter for offline Chromium. It checks the pack, all six standalones together, registration conflicts, theme switching, signature actions including Calvin’s three map poses, landscape visits, silhouette mode, hiding during conversations, reduced motion and disposal. Unexpected network requests or page errors fail the check.
+Set `PYTHON` or `HW_CHROME` to an executable path if needed. The [test](../tests/smoke.cjs) extracts the JavaScript from each locally built archive and checks module syntax. It substitutes a small Desktop SDK adapter for offline Chromium. It checks the pack, all eight standalones together, registration conflicts, theme switching, signature actions including Calvin’s three map poses, landscape visits, silhouette mode, hiding during conversations, reduced motion and disposal. For Neon Relay and Overclock, it also checks animated props, effects, prompt sweeps, mode changes, narrow layouts and a complete trip into the landscape and back. Unexpected network requests or page errors fail the check.
 
 ## Compatibility
 

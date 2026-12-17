@@ -14,7 +14,7 @@ function seedPile(){
   for(let j=0;j<depth;j++){
    const k=Math.floor(rand()*3),scale=u*(.76+rand()*.38)
    let angle=(rand()-.5)*(n===3?1.44:1.18)
-   const thick=n===1?6+6*Math.abs(angle):n===2?5:n===3?8:6
+   const thick=n===1?6+6*Math.abs(angle):n===2?5:n===3||n===7?8:6
    const y=B.y-(thick+j*(n===2?6:8))*scale
    pile.push({x:x+j*3*u,y,n,k,scale,angle,phase:rand()*tau,delay:0,fall:0,fly:0,
      drop:500+rand()*530,refill:still||rand()<.56?0:start+rand()*2700+j*170})
@@ -51,6 +51,25 @@ function drawPiece(c,p,x,y,s,turn,air,t){
    c.beginPath();c.arc(10,0,6,.85,5.55);c.lineTo(9,0);c.closePath();c.fillStyle='#bde0f6';c.fill()
    line(c,[[2,0],[-4,0]],'#fe952a',2)
   }
+ }else if(n===6){
+  // Glossy beans under pink and cyan streetlights.
+  const gloss=c.createLinearGradient(0,-6,0,6)
+  gloss.addColorStop(0,'#ffbb94');gloss.addColorStop(.32,'#b96841');gloss.addColorStop(1,'#451932')
+  c.beginPath();c.ellipse(0,0,9,5.8,0,0,tau);c.fillStyle=gloss;c.fill()
+  c.lineWidth=1.1;c.strokeStyle=k?'#ff99c8':'#67f9f6';c.stroke()
+  c.beginPath();c.moveTo(-8,1);c.bezierCurveTo(-3,-4,3,3,8,-1)
+  c.strokeStyle='#461830';c.lineWidth=1.7;c.stroke()
+  line(c,[[-5,-3],[-3,-4],[0,-4]],'#ffe0a9',1.3)
+ }else if(n===7){
+  // Ceramic packages, copper pins, exposed dies.
+  for(let j=-4;j<=4;j+=4){
+   line(c,[[j,-8],[j,8]],'#ffaf63',1.8)
+   line(c,[[-9,j],[9,j]],'#ffaf63',1.8)
+  }
+  c.beginPath();c.roundRect(-7,-6,14,12,2);c.fillStyle='#171e20';c.fill()
+  c.strokeStyle='#bcd79b';c.lineWidth=1;c.stroke()
+  c.fillStyle=['#b1e64c','#ffc08a','#dcff8f'][k];c.fillRect(-4,-3,8,6)
+  line(c,[[-4,1],[-1,-2]],'#faffdf',1.15)
  }else if(n===5){
   if(k<2){
    // Pine cone: overlapping scales on a dark core.
@@ -86,7 +105,7 @@ function brush(x,y,t){
   const dir=Math.abs(speed)>.08?Math.sign(speed):p.x<x?-1:1
   p.dx=dir*(44+Math.random()*74+Math.min(155,Math.abs(speed)*110))*p.scale
   p.dy=(64+Math.random()*52+Math.min(84,Math.abs(speed)*64))*p.scale
-  p.spin=dir*(3+Math.random()*6);p.duration=[0,1410,830,990,1700,1250][p.n]+Math.random()*250
+  p.spin=dir*(3+Math.random()*6);p.duration=[0,1410,830,990,1700,1250,1080,930][p.n]+Math.random()*250
   hit++
  }
  if(hit){wake();if(theme===4&&t-since>180){add('radio',x,B.y,920);since=t}}

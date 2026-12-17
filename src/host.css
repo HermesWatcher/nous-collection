@@ -33,3 +33,7 @@ html[data-nc-status="settled"] [data-nc-host]:not([data-nc-open]) [data-slot="co
 /* Calvin has his own portrait rather than a slot in the shared cast atlas. */
 .hw-nc .person[data-n="5"] .figure{background-image:url(__CALVIN__);background-size:100% 103%;background-position:50% 95%}
 .hw-nc.portrait .person[data-n="5"]{mask-image:url(__CALVIN__);mask-size:100% 103%;mask-position:50% 95%}
+.hw-nc .person[data-n="6"]{--solo:url(__BEAR__)}
+.hw-nc .person[data-n="7"]{--solo:url(__MARK__)}
+.hw-nc .person:is([data-n="6"],[data-n="7"]) .figure{background-image:var(--solo);background-size:contain;background-position:center bottom}
+.hw-nc.portrait .person:is([data-n="6"],[data-n="7"]){mask-image:var(--solo);mask-size:contain;mask-position:center bottom}

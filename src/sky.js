@@ -24,6 +24,7 @@ function burst(n,x,y,amount=1){
  if(n===3)add('chip',x,y,730,{vx:Math.random()>.5?1:-1,vy:30+Math.random()*58})
  if(n===4)add('radio',x,y,940)
  if(n===5)for(let j=0;j<amount;j++)add('spark',x,y,900+Math.random()*700,{vx:(Math.random()-.5)*70,vy:60+Math.random()*90})
+ if(n===6||n===7)for(let j=0;j<amount;j++)add(n===6?'steam':'pixel',x,y,660+Math.random()*480,{vx:(Math.random()-.5)*92,vy:46+Math.random()*78})
 }
 function relayStart(reverse=false){
  relay={start:now(),reverse,last:-1};wake()
@@ -37,6 +38,7 @@ function action(x,y){
  if(theme===3)add('route',p.x+p.w*.35,p.y+p.h*.055,1600,{tx:x,ty:y})
  if(theme===4){add('radio',x,y,1200);add('signal',p.x+p.w*.4,p.y+p.h*.25,1450,{tx:x,ty:y})}
  if(theme===5){burst(5,W*.583,H-offset-landH*.2,16);burst(5,x,y,6)}
+ if(theme===6||theme===7)consoleEffect(x,y,false)
 }
 function move(e){
  if(still||prefs.level==='ambient'||e.pointerType==="touch")return
@@ -50,12 +52,14 @@ function move(e){
   if(n===3)add('lens',cx-w*.04,cy+h*.31,800,{vx:w*.12})
   if(n===4)add('radio',cx+w*.412,cy+h*.29,960)
   if(n===5)add('glint',cx-w*.16,cy+h*.12,620,{vx:w*.12,vy:0})
+  if(n===6)burst(n,cx-w*.24,cy+h*.55,4)
+  if(n===7)add('glint',cx-w*.32,cy+h*.57,700,{vx:w*.67,vy:-h*.08})
  }
  hover=target?.n||0
  if(!brush(x,y,t))return
  if(Math.abs(x-lastX)<6||t-since<24)return
  if(!theme){if(!relay&&!outing)relayStart(lastX<0?x>B.x+B.w*.71:x<lastX)}
- else if((theme===3||theme===5) && t-since>85){burst(theme,x,B.y);since=t}
+ else if((theme===3||theme>=5) && t-since>85){burst(theme,x,B.y);since=t}
  if(theme===4)add('wave',x,B.y,580,{vy:10+Math.random()*34})
  lastX=x
 }
@@ -90,6 +94,21 @@ function paint(t){
    c.translate(x+U*(vx*s+Math.sin(s*7+o.spin)*23),y+U*(-vy*a+s*33));c.rotate(o.spin+s*5);c.scale(U,U*Math.cos(s*4+o.spin));c.beginPath();c.moveTo(-13,0);c.quadraticCurveTo(-3,-12,13,0);c.quadraticCurveTo(0,11,-13,0);c.fillStyle=o.spin>3?'#95fea8':'#25cd81';c.fill();line(c,[[-12,0],[8,0]],'#016140')
   }else if(type==='coin'){coin(c,x+vx*s*U,y-vy*a*U,s)}
   else if(type==='chip'){let h=vy*U*(1-q*q),xx=x+vx*h*.63;line(c,[[x,y],[x,y-h*.37],[xx,y-h],[xx+vx*h*.45,y-h]],tones[3],1.6);dot(c,xx+vx*h*.45,y-h,3.4,'white')}
+  else if(type==='relayWindows'||type==='coolers')drawConsole(c,o,s)
+  else if(type==='steam'){
+   c.globalAlpha=.88*q
+   const points=[]
+   for(let j=0;j<12;j++){
+    const f=s-j*.009
+    if(f>=0)points.push([x+U*(vx*f+7*Math.sin(f*12+vx)),y-U*vy*f])
+   }
+   line(c,points,o.vx>0?'#ffb5e7':'#88fff7',2.4*U)
+  }
+  else if(type==='pixel'){
+   const xx=x+U*vx*s,yy=y-U*vy*s
+   line(c,[[xx,yy],[xx,yy+14*U*a]],'#c4ff6b88',1.5*U)
+   c.fillStyle='#e3ff88';c.fillRect(xx-2*U,yy-2*U,4*U,4*U)
+  }
   else if(type==='wave')line(c,[[x,y],[x,y-U*vy*q]],'#ffc892',2)
   else if(type==='spark'){const px=x+U*(vx*s+Math.sin(s*9+vx)*6),py=y-U*vy*s;dot(c,px,py,2.4*U,'#ff9a3c');dot(c,px,py,1.2*U,'#fff1b0')}
   else if(type==='radio'){for(let j=0;j<3;j++)if(s>.15*j){c.globalAlpha=q*.88;ring(c,x,y,(s-.15*j)*99*U,'#ffbe7c')}}

@@ -15,12 +15,20 @@ const troupe=Array.from(cast.children,(el,i)=>{
 let pointer=null,outing=null,loop=0,stamp=0,born=0,lastTouch=0,encore=0,fanfare=0,lookAt=0,hoverStart=0,meteor=0
 const limit=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=v=>v*v*(3-2*v)
 const activePlay=()=>prefs.level==='alive'&&!portrait
-function frame(a,j){
- if(a.frame===j)return
+function frame(a,j,age){
+ const moving=(a.n===6||a.n===7)&&j>=7
+ if(a.frame===j&&!moving)return
  if(j===-1||portrait){a.cv.hidden=true;delete a.el.dataset.pose;a.frame=-1;return}
  if(!a.img.naturalWidth)return
  const [x,y,w,h]=frames[a.n][j],c=a.cv.getContext('2d')
- a.cv.width=w;a.cv.height=h;c.drawImage(a.img,x,y,w,h,0,0,w,h)
+ if(a.frame!==j){a.cv.width=w;a.cv.height=h}
+ else c.clearRect(0,0,w,h)
+ c.drawImage(a.img,x,y,w,h,0,0,w,h)
+ if(moving){
+  // Device details are keyed in original sheet coordinates.
+  c.save();c.translate(-x,-y);deviceDetail(c,a.n,j,age);c.restore()
+  if(a.frame===j)return
+ }
  a.cv.style.height='100%';a.cv.style.width='auto';a.cv.hidden=false
  a.el.dataset.pose=String(j);a.frame=j
 }
@@ -57,13 +65,14 @@ function track(x,y,t){
  return a?.rect
 }
 function signature(a,t){
- lastTouch=t;a.since=t;a.until=t+[0,5600,3550,4020,4140,4800][a.n]
+ lastTouch=t;a.since=t;a.until=t+[0,5600,3550,4020,4140,4800,4500,4500][a.n]
  const {x,y,h,w}=a.rect
  if(a.n===1){burst(1,x,y+h*.64,10)}
  if(a.n===2){add('glint',x-w*.21,y+h*.27,468,{vx:w*.41,vy:0})}
  if(a.n===3){burst(3,x-w*.24,y+h*.86);add('route',x-w*.24,y+h*.84,1950,{tx:W*.84,ty:H-offset-landH*.55})}
  if(a.n===4){add('radio',x+w*.33,y+h*.34,1320);add('signal',x+w*.33,y+h*.34,1620,{tx:W*.51,ty:H-offset-landH*.94})}
  if(a.n===5){add('glint',x-w*.16,y+h*.12,620,{vx:w*.12,vy:0});burst(5,W*.583,H-offset-landH*.2,12)}
+ if(a.n===6||a.n===7)consoleEffect(x,y,true)
  fanfare=t
 }
 function typing(e){
@@ -71,7 +80,7 @@ function typing(e){
  const t=now();lastTouch=t
  if(t-lookAt<235)return
  lookAt=t
- const a=troupe.find(a=>a.n===1||a.n===5)
+ const a=troupe.find(a=>a.n===1||a.n===5||a.n===6||a.n===7)
  if(a&&!outing&&!portrait&&a.until<t)signature(a,t)
  else if(theme)burst(theme,B.x+B.w*.55+Math.sin(t*.003)*B.w*.28,B.y-9*U,2)
  else if(!relay&&!outing)relayStart()
@@ -108,7 +117,7 @@ function transit(a,p,t){
  const {down,cx,to,edge,ms,scale}=outing
  const delay=a.i*(down?0:15),u=Math.max(0,t-outing.t-delay)
  const hop=down?840:0,hold=down?1920:1040,end=2*hop+ms*2+hold
- const base=p.y+p.h,ground=H-27*U-8*a.i*U,dx=(p.x-cx)*scale
+ const base=p.y+p.h,ground=theme>=6?H-Math.min(landH*.122,(H-B.y-B.h)*.32):H-27*U-8*a.i*U,dx=(p.x-cx)*scale
  let x=p.x,y=base,z=1,j=-1,flip=false,arc=0
  if(u>=end)return {x,y,z,j,flip,done:true}
  if(down&&(u<hop||u>end-hop)){
@@ -129,7 +138,7 @@ function transit(a,p,t){
    else{arc=Math.sin(q*Math.PI);y-=p.h*.27*arc;j=q>.1&&q<.9?4:3}
   }
  }
- if(t-a.wake<640){j=4;y-=Math.sin(Math.PI*(t-a.wake)/640)*p.h*z*.33}
+ if(a.wake&&t-a.wake<640){j=4;y-=Math.sin(Math.PI*(t-a.wake)/640)*p.h*z*.33}
  return {x,y,z,j,flip}
 }
 function bubble(a,age,left){
@@ -155,6 +164,9 @@ function actor(a,t){
   }else if(n===3){
    j=age<560?6:7+(Math.floor(age/310)%2)
    if(j===8&&a.frame===7&&!portrait){burst(3,x-p.w*.3,y-14*U);burst(3,x-p.w*.3,y-14*U)}
+  }else if(n===6||n===7){
+   j=age<520||age>4160?6:age<2570?7:8
+   if(j===8&&a.frame===7)star(g,x-p.w*.34,y-p.h*.52,13*U,tones[n])
   }else if(n===5){
    // Out comes the map, open under the headlamp, then a point at the route ahead.
    j=age<620||age>4300?6:age<3000?7:8
@@ -174,13 +186,13 @@ function actor(a,t){
  }
  if(!portrait){
   if(j===5)z*=theme?.79:.68
-  if(n===1&&j>=6)z*=.86
+  if((n===1||n===6||n===7)&&j>=6)z*=.86
   if(!theme&&j>3&&j!==5)z*=.86
   if(j<0||j===3||j===5)y-=U*(1+Math.sin((t-born)*.0029+n))*1.8
   if(near&&j===3)y-=Math.sin(limit((t-hoverStart)/560)*Math.PI)*9*U
   a.el.toggleAttribute('data-away',!!outing)
   a.el.style.transform='translate('+(x-p.x)+'px,'+(y-p.y-p.h)+'px) rotate('+angle+'rad) scale('+(flip?-z:z)+','+z+')'
-  frame(a,j)
+  frame(a,j,age)
  }
  a.rect={x,y:y-p.h*z,h:p.h*z,w:p.w*z,n}
  return done

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0
+
+- Neon Relay brings Bear to a neon seaside café. Type in an empty chat to watch him draw on his tablet. Brush coffee beans off the prompt or click the boulevard for a cascade of windows.
+- Overclock puts Mark S. at a mountain workbench. Watch him tune a graphics card, scatter the microchips and click the lab for twin fans and a shield.
+- Both characters can walk, jump, sit and return to the prompt in Alive mode. The original four still lead After Hours. The six previous themes keep their original names and IDs.
+- The collection includes eight themes. Each is also available as a standalone ZIP. Keep only one copy of each theme installed.
+
 ## 2.1.0 · December 15, 2026
 
 Base Camp was contributed by [Calvin (@calvinnwq)](https://github.com/calvinnwq) in [#1](https://github.com/HermesWatcher/nous-collection/pull/1).
