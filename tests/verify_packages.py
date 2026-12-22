@@ -1,8 +1,10 @@
-"""Validate the ten distribution archives without executing plugin code."""
+"""Validate the ten distribution archives and the desktop folder, and load each plugin once with Node.js."""
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import stat
+import subprocess
 import sys
 from zipfile import ZipFile
 
@@ -14,6 +16,14 @@ import build
 def check(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def load(script, plugin, themes, label):
+    node = shutil.which('node')
+    check(node, 'Install Node.js 22 or later. The verifier uses it to load every plugin.')
+    run = subprocess.run([node, str(ROOT / 'tests' / 'check_plugin.mjs'), plugin, str(themes)],
+                         input=script, capture_output=True)
+    check(run.returncode == 0, label + ' does not load\n' + run.stderr.decode(errors='replace')[-1500:])
 
 
 def verify():
@@ -40,6 +50,12 @@ def verify():
                 check(stat.S_ISREG(item.external_attr >> 16), item.filename)
                 check(len(expected[item.filename]) == item.file_size, item.filename)
                 check(archive.read(item) == expected[item.filename], item.filename)
+        load(expected[folder + '/plugin.js'], folder, len(build.SCENES) if index is None else 1, path.name)
+        if index is None:
+            desktop = ROOT / 'desktop'
+            found = {folder + '/' + p.name: p.read_bytes() for p in desktop.iterdir()} if desktop.is_dir() else {}
+            check(found == expected, 'The desktop folder is missing or stale. Desktop installs it from Git. '
+                  'Run python build.py and commit it.')
         if index:
             check(len(frames[index]) == (10 if index == 8 else 9), title)
             for x, y, width, height in frames[index]:

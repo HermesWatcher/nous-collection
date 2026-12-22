@@ -1,5 +1,5 @@
 import { THEMES_AREA, PALETTE_AREA, requestTheme, host as sdkHost } from '@hermes/plugin-sdk'
-// HermesWatcher · Nous collection 2.3.0. No chat content or network requests.
+// HermesWatcher · Nous collection 2.3.1. No chat content or network requests.
 // @ART
 // @THEMES
 const palettes=themes.map(([key,label,name,icon,light,bg,mid,hint])=>{
@@ -29,6 +29,11 @@ function mount(host,theme,prefs) {
  land.src=art[id]
  cast.innerHTML=(theme?[theme]:order).map(n=>'<div class="person" data-n="'+n+'" style="--pos:'+(pos[order.indexOf(n)]??50)+'%"><div class="figure"></div></div>').join('')
  const front=scene.lastChild.getContext('2d'),back=land.nextSibling.getContext('2d'),tau=2*Math.PI,now=()=>performance.now()
+ // Without a 2D context keep the theme colors and leave the empty chat alone.
+ if(!front||!back){
+  host.removeAttribute('data-nc-host');for(const k of ['--nc-light','--nc-base'])host.style.removeProperty(k)
+  return {refresh(){},dispose(){}}
+ }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let hover=0,landH=0,still=true,fx=[],raf=0,coords=[],W,H,R,B,U,since=0,lastX=-100,relay=null,offset=0,sizeUnit=0
  let alive=true,visible=true,input=null,layoutKey='',ticket=0,settle=0
@@ -44,11 +49,11 @@ function mount(host,theme,prefs) {
  function measure(){
   if(!alive)return
   const thread=host.querySelector('[data-slot="aui_thread-content"]')
-  const empty=thread&&!thread.querySelector(':scope > :not([data-approval-stack],[aria-hidden="true"],.grid.flex-1:empty),[data-stack-count]:not([data-stack-count="0"])')
+  const empty=thread&&!thread.querySelector(':scope > :not([data-approval-stack],[aria-hidden="true"],.grid.flex-1:empty,.grid.flex-1:has(> [data-chat-empty-host])),[data-stack-count]:not([data-stack-count="0"])')
   const next=host.querySelector('[data-slot="composer-root"]:not([data-popped-out])')
   if(next!==input){if(input)resize.unobserve(input);input=next;if(input)resize.observe(input)}
   const r=input?.getBoundingClientRect()
-  const open=!!(r?.width&&r?.height&&visible&&!document.hidden&&!host.hasAttribute('data-chat-empty-owned')&&(host.dataset.chatLanding==='true'||empty))
+  const open=!!(r?.width&&r?.height&&visible&&!document.hidden&&!host.closest('[data-pane-hidden]')&&!host.hasAttribute('data-chat-empty-owned')&&(host.dataset.chatLanding==='true'||empty))
   host.toggleAttribute('data-nc-open',open)
   if(!open){still=true;stop();layoutKey='';scene.remove();return}
   if(scene.parentElement!==host){host.prepend(scene);layoutKey=''}
@@ -101,11 +106,11 @@ function mount(host,theme,prefs) {
  const events=[[host,'input',typing],[host,'pointermove',move],[host,'pointerdown',click],[host,'pointerleave',leave],[window,'resize',schedule],[host,'transitionend',schedule],[document,'visibilitychange',measure],[reduced,'change',measure]]
  for(const [e,n,f] of events)e.addEventListener(n,f,{passive:true})
  measure()
- return ()=>{alive=false;still=true;stop();clearTimeout(settle);cancelAnimationFrame(ticket);resize.disconnect();observer.disconnect();visibleObserver.disconnect()
+ return {refresh:measure,dispose(){alive=false;still=true;stop();clearTimeout(settle);cancelAnimationFrame(ticket);resize.disconnect();observer.disconnect();visibleObserver.disconnect()
   for(const [e,n,f] of events)e.removeEventListener(n,f)
   scene.remove();host.removeAttribute('data-nc-open');host.removeAttribute('data-nc-host')
   for(const k of ['--nc-light','--nc-base'])host.style.removeProperty(k)
- }
+ }}
 }
 export default {
  id:'hermeswatcher-nous',name:'HermesWatcher · Nous Collection',
@@ -114,9 +119,10 @@ export default {
   const style=document.createElement('style'),mounted=new Map()
   let active=-1,task=0
   let offBusy,tail=0
+  const motion=matchMedia('(prefers-reduced-motion: reduce)'),rewire=()=>{if(active!==-1){quiet();listen()}}
   function listen(){
    const busy=sdkHost?.state?.busy
-   if(!busy?.subscribe||prefs.paused||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   if(!busy?.subscribe||prefs.paused||motion.matches)return
    let prev=false
    offBusy=busy.subscribe(on=>{
     clearTimeout(tail)
@@ -127,17 +133,20 @@ export default {
   }
   function sync(){
    task=0
-   for(const [host,dispose] of mounted)if(!host.isConnected||!host.matches('[data-chat-surface]')){dispose();mounted.delete(host)}
+   for(const [host,scene] of mounted)if(!host.isConnected||!host.matches('[data-chat-surface]')){scene.dispose();mounted.delete(host)}
    if(active!==-1)for(const host of document.querySelectorAll('[data-chat-surface]'))if(!mounted.has(host))mounted.set(host,mount(host,active,prefs))
   }
   const observer=new MutationObserver(records=>{
+   // Desktop keeps inactive tabs mounted. Stop drawing while a scene is behind one.
+   if(records.some(r=>r.attributeName==='data-pane-hidden'))for(const scene of mounted.values())scene.refresh()
    if(task)return
    for(const r of records){
-    if(r.type==='attributes'){task=requestAnimationFrame(sync);return}
+    if(r.attributeName==='data-chat-surface'){task=requestAnimationFrame(sync);return}
     for(const n of [...r.addedNodes,...r.removedNodes])if(n.nodeType===1&&(n.matches('[data-chat-surface]')||n.querySelector('[data-chat-surface]'))){task=requestAnimationFrame(sync);return}
    }
   })
-  function clear(){offBusy?.();offBusy=null;clearTimeout(tail);delete html.dataset.ncStatus;observer.disconnect();cancelAnimationFrame(task);task=0;for(const dispose of mounted.values())dispose();mounted.clear()}
+  function quiet(){offBusy?.();offBusy=null;clearTimeout(tail);delete html.dataset.ncStatus}
+  function clear(){quiet();observer.disconnect();cancelAnimationFrame(task);task=0;for(const scene of mounted.values())scene.dispose();mounted.clear()}
   function choose(force=false){
    const s=html.dataset.hermesTheme||''
    const i=palettes.findIndex(p=>s===p.name||s.startsWith(p.name+'-accent-'))
@@ -150,7 +159,7 @@ export default {
     document.head.append(style)
    }
    listen()
-   observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-chat-surface']});sync()
+   observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-chat-surface','data-pane-hidden']});sync()
   }
   const gate=new MutationObserver(()=>choose())
   function command(id,label,run,detail,keywords=[]){ctx.register({area:PALETTE_AREA,id,data:{id:'hermeswatcher-nous.'+id,label:'Nous · '+label,keywords:['nous','theme',label,...keywords],run,detail}})}
@@ -166,7 +175,8 @@ export default {
     prefs.level=level;prefs.paused=false;ctx.storage.set('level',level);ctx.storage.set('paused',false);choose(true)
    },()=>prefs.level===level&&!prefs.paused?'Active':({ambient:'Gentle scenery',interactive:'Pointer reactions',alive:'Walks and adventures'})[level],['nc'+level])
   }
+  ctx.onDispose(()=>{gate.disconnect();motion.removeEventListener('change',rewire);clear();style.remove()})
+  motion.addEventListener('change',rewire)
   gate.observe(html,{attributes:true,attributeFilter:['data-hermes-theme']});choose()
-  ctx.onDispose(()=>{gate.disconnect();clear();style.remove()})
  }
 }

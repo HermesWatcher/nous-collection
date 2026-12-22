@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.1
+
+- Hermes Desktop can install the full collection straight from this repository's address. Earlier versions kept the compiled plugin only in the release ZIPs, so the installer reported that it found no plugin.
+- An empty chat opened in a new tab now shows the scene too. Before, only the first chat did.
+- Scenes stop drawing while their chat sits behind another tab, and resume when you return.
+- The activity glow around the prompt works again after you turn off your system's reduced-motion setting.
+- If the graphics system cannot provide a canvas, the theme keeps its colors and leaves the chat alone.
+- The package check now loads every plugin, so a build that cannot start fails before release.
+- Themes, names, IDs and saved settings are unchanged.
+
 ## 2.3.0
 
 - Night Tram joins the collection as the ninth theme. Florian passes a signal from his phone along a line of stops above Vienna. Sweep the app icons and click the street to bring in the tram.

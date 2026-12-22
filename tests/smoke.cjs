@@ -8,7 +8,8 @@ const keys = ['crew','tek','witch','emo','dill','calvin','bear','mark','florian'
 const slug = name => name.toLowerCase().replaceAll(' ', '-')
 const theme = name => 'hw-nous-' + slug(name)
 const plugin = name => 'hermeswatcher-nous' + (name === 'Collection' ? '' : '-' + slug(name))
-const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v2.3.0.zip')
+const version = /^VERSION = '([\d.]+)'/m.exec(require('node:fs').readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8'))[1]
+const archive = name => path.join(__dirname, '..', 'dist', 'Nous-' + name.replaceAll(' ', '-') + '-v' + version + '.zip')
 
 function extract(name) {
   const bytes = execFileSync(process.env.PYTHON || 'python', ['-m','zipfile','-l',archive(name)])
@@ -282,8 +283,11 @@ async function exercise(browser, pack) {
 ;(async()=>{
   const browser = await chromium.launch({executablePath:process.env.HW_CHROME || undefined})
   try {
-    await exercise(browser,true)
-    await exercise(browser,false)
-    console.log('All packages passed, including reverse switching, reduced motion and disposal.')
+    // Run "pack" and "singles" in two terminals to finish in about half the time.
+    const part = process.argv[2]
+    assert.ok([undefined,'pack','singles'].includes(part),'Use pack, singles or no argument')
+    if (part !== 'singles') await exercise(browser,true)
+    if (part !== 'pack') await exercise(browser,false)
+    console.log((part || 'All packages') + ' passed, including reverse switching, reduced motion and disposal.')
   } finally {await browser.close()}
 })().catch(e=>{console.error(e); process.exitCode=1})

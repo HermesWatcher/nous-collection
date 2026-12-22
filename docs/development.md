@@ -4,13 +4,15 @@
 
 From the repository root, run `python build.py` with Python 3.10 or newer. The build uses only the standard library. No GitHub access or Hermes credentials are needed.
 
-The `dist` directory receives ten installable ZIPs and `SHA256SUMS.txt`. Each ZIP holds one folder containing `plugin.js`, the installation guide with the code license and the Lucide license. The builder checks the archive CRC and compares each entry to its input. To check a downloaded file, compare its digest with the matching line in the [release checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.3.0/SHA256SUMS.txt).
+The build also refreshes the [desktop](../desktop) folder with the same files as the full collection ZIP. Hermes Desktop's **Install from Git** copies that folder, so commit it with every source change.
+
+The `dist` directory receives ten installable ZIPs and `SHA256SUMS.txt`. Each ZIP holds one folder containing `plugin.js`, the installation guide with the code license and the Lucide license. The builder checks the archive CRC and compares each entry to its input. To check a downloaded file, compare its digest with the matching line in the [release checksums](https://github.com/HermesWatcher/nous-collection/releases/download/v2.3.1/SHA256SUMS.txt).
 
 | System | Example for the full pack |
 | --- | --- |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\Nous-Collection-v2.3.0.zip` |
-| macOS | `shasum -a 256 Nous-Collection-v2.3.0.zip` |
-| Linux | `sha256sum Nous-Collection-v2.3.0.zip` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\Nous-Collection-v2.3.1.zip` |
+| macOS | `shasum -a 256 Nous-Collection-v2.3.1.zip` |
+| Linux | `sha256sum Nous-Collection-v2.3.1.zip` |
 
 ## Source map
 
@@ -23,7 +25,7 @@ The `dist` directory receives ten installable ZIPs and `SHA256SUMS.txt`. Each ZI
 
 ## Offline browser check
 
-Run `python -B tests/verify_packages.py` from the repository root after building. It compares the local archives with source bytes, checksums, expected filenames and notices. Verify third-party code and the source of any external checksums separately. Only run the browser test on reviewed code.
+Run `python -B tests/verify_packages.py` from the repository root after building. It compares the local archives with source bytes, checksums, expected filenames and notices. It also loads and registers every plugin with Node.js, and fails when the `desktop` folder is missing or differs from the full collection. Verify third-party code and the source of any external checksums separately. Only run the browser test on reviewed code.
 
 Build first. With Node.js 22 or newer and Python on your path, run these commands in a development checkout.
 
@@ -33,7 +35,7 @@ npx playwright install chromium
 node tests/smoke.cjs
 ```
 
-Set `PYTHON` or `HW_CHROME` to an executable path if needed. The [test](../tests/smoke.cjs) extracts the JavaScript from each locally built archive and checks module syntax. It substitutes a small Desktop SDK adapter for offline Chromium. It checks the pack, all nine standalones together, registration conflicts, theme switching, signature actions including Calvin’s three map poses, landscape visits, silhouette mode, hiding during conversations, reduced motion and disposal. For Night Tram, Neon Relay and Overclock, it also checks animated props, effects, prompt sweeps, mode changes, narrow layouts and a complete trip into the landscape and back. Unexpected network requests or page errors fail the check.
+Pass `pack` or `singles` to run one half. Set `PYTHON` or `HW_CHROME` to an executable path if needed. The [test](../tests/smoke.cjs) extracts the JavaScript from each locally built archive and checks module syntax. It substitutes a small Desktop SDK adapter for offline Chromium. It checks the pack, all nine standalones together, registration conflicts, theme switching, signature actions including Calvin’s three map poses, landscape visits, silhouette mode, hiding during conversations, reduced motion and disposal. For Night Tram, Neon Relay and Overclock, it also checks animated props, effects, prompt sweeps, mode changes, narrow layouts and a complete trip into the landscape and back. Unexpected network requests or page errors fail the check.
 
 ## Compatibility
 

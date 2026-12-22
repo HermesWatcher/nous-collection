@@ -1,4 +1,7 @@
-"""Build one complete Hermes Desktop plugin and nine standalone plugins."""
+"""Build one complete Hermes Desktop plugin and nine standalone plugins.
+
+Also refreshes the desktop folder. Hermes Desktop's "Install from Git" copies that
+folder, so commit it with every source change."""
 import base64
 import hashlib
 import json
@@ -8,7 +11,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
-VERSION = '2.3.0'
+VERSION = '2.3.1'
 PREFIX = 'hermeswatcher-nous'
 # Indexes match the runtime's palette and pose tables.
 SCENES = [
@@ -136,9 +139,13 @@ def build(index):
         'README.md': instructions(index, plugin_id, title),
         'Lucide-LICENSE.txt': (ROOT / 'LICENSES' / 'Lucide.txt').read_bytes(),
     }
+    if index is None:
+        (ROOT / 'desktop').mkdir(exist_ok=True)
+        for name, content in files.items():
+            (ROOT / 'desktop' / name).write_bytes(content)
     with ZipFile(path, 'w') as archive:
         for name, content in files.items():
-            entry = ZipInfo(f'{plugin_id}/{name}', (2026, 12, 17, 0, 0, 0))
+            entry = ZipInfo(f'{plugin_id}/{name}', (2026, 12, 22, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, content, compress_type=ZIP_DEFLATED, compresslevel=9)
